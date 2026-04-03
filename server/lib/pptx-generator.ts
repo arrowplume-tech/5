@@ -365,6 +365,8 @@ export class PPTXGenerator {
       console.log(`[PPTXGenerator] 📦 Render ${el.type} ${el.id}: pos=(${el.position.x.toFixed(2)}", ${el.position.y.toFixed(2)}"), size=(${el.position.width.toFixed(2)}" x ${el.position.height.toFixed(2)}"), hasShape=${!!opts.shape}, content=[${contentPreview}...]`);
       
       // Apply base styles for simple text
+      // ★ FIX: Detect language for simple text (non-rich text)
+      const textLang = this.detectLanguage(el.text || '');
       if (typeof textContent === 'string') {
         opts.fontSize = el.styles.fontSize || 12;
         opts.fontFace = el.styles.fontFace || "Arial";
@@ -372,6 +374,7 @@ export class PPTXGenerator {
         opts.bold = el.styles.bold;
         opts.italic = el.styles.italic;
         if (el.styles.underline) opts.underline = { style: "sng" };
+        opts.lang = textLang; // ★ Set language for spellcheck
       }
 
       // ★ CRITICAL: Handle shape with text separately
@@ -397,6 +400,7 @@ export class PPTXGenerator {
           bold: opts.bold,
           italic: opts.italic,
           lineSpacing: 14,  // Reduce line spacing to fit text better
+          lang: textLang, // ★ Set language for spellcheck
         };
         
         slide.addText(textContent, textOpts);
@@ -448,6 +452,9 @@ export class PPTXGenerator {
           }
         }
 
+        // ★ FIX: Detect text language for proper spellcheck
+        const textLang = this.detectLanguage(run.text);
+
         // Base options
         const options: any = {
           fontSize: run.fontSize || containerStyles.fontSize || 12,
@@ -455,6 +462,7 @@ export class PPTXGenerator {
           color: this.normalizeColor(textColor),
           bold: run.bold ?? containerStyles.bold,
           italic: run.italic ?? containerStyles.italic,
+          lang: textLang, // ★ Set language for spellcheck
         };
 
         // Handle strikethrough
@@ -768,6 +776,42 @@ export class PPTXGenerator {
     const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
     return luminance < 0.5;
   }
+
+  /**
+   * ★ FIX: Detect text language based on character patterns
+   * Returns appropriate language code for PowerPoint spellcheck
+   * Supports: Russian (ru-RU), English (en-US), and mixed content
+   */
+  private detectLanguage(text: string): string {
+    if (!text || text.trim().length === 0) {
+      return 'en-US'; // Default to English
+    }
+
+    // Count Cyrillic characters (Russian, Ukrainian, Bulgarian, etc.)
+    const cyrillicPattern = /[\u0400-\u04FF]/g;
+    const cyrillicMatches = text.match(cyrillicPattern);
+    const cyrillicCount = cyrillicMatches ? cyrillicMatches.length : 0;
+
+    // Count Latin characters
+    const latinPattern = /[a-zA-Z]/g;
+    const latinMatches = text.match(latinPattern);
+    const latinCount = latinMatches ? latinMatches.length : 0;
+
+    const totalLetters = cyrillicCount + latinCount;
+    
+    if (totalLetters === 0) {
+      return 'en-US'; // No letters detected, default to English
+    }
+
+    // If more than 50% of letters are Cyrillic, mark as Russian
+    if (cyrillicCount / totalLetters > 0.5) {
+      return 'ru-RU';
+    }
+
+    // Otherwise default to English
+    return 'en-US';
+  }
+
 
   async toBuffer(): Promise<Buffer> {
     const uint8Array = await this.pptx.write({ outputType: "arraybuffer" });
