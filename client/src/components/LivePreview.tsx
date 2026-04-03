@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/lib/translations";
 
 interface LivePreviewProps {
   html: string;
@@ -9,6 +11,8 @@ interface LivePreviewProps {
 
 export default function LivePreview({ html, onRefresh }: LivePreviewProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const { language } = useLanguage();
+  const t = translations[language];
 
   useEffect(() => {
     if (iframeRef.current) {
@@ -35,7 +39,7 @@ export default function LivePreview({ html, onRefresh }: LivePreviewProps) {
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b px-4 py-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          Live Preview
+          {t.ui.livePreview}
         </h2>
         <Button
           variant="ghost"

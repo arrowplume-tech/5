@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Code2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/lib/translations";
 
 interface CodeEditorProps {
   value: string;
@@ -10,12 +12,14 @@ interface CodeEditorProps {
 
 export default function CodeEditor({ value, onChange, onClear }: CodeEditorProps) {
   const [fontSize, setFontSize] = useState(14);
+  const { language } = useLanguage();
+  const t = translations[language];
 
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b px-4 py-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          HTML/CSS Editor
+          {t.ui.htmlCssEditor}
         </h2>
         <div className="flex items-center gap-2">
           <select
@@ -36,7 +40,7 @@ export default function CodeEditor({ value, onChange, onClear }: CodeEditorProps
             data-testid="button-clear-editor"
           >
             <Trash2 className="h-4 w-4 mr-2" />
-            Clear
+            {t.ui.clear}
           </Button>
         </div>
       </div>
@@ -47,7 +51,7 @@ export default function CodeEditor({ value, onChange, onClear }: CodeEditorProps
           onChange={(e) => onChange(e.target.value)}
           className="h-full w-full resize-none bg-background p-4 font-mono text-sm leading-relaxed focus:outline-none"
           style={{ fontSize: `${fontSize}px` }}
-          placeholder="Enter HTML/CSS here..."
+          placeholder={t.ui.placeholder}
           data-testid="textarea-code-editor"
         />
       </div>

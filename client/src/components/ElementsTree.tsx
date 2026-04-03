@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ChevronRight, ChevronDown, Circle, Square, Type, Image } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/lib/translations";
 
 interface ElementNode {
   id: string;
@@ -80,15 +82,17 @@ function ElementTreeNode({ element }: { element: ElementNode }) {
 export default function ElementsTree({ elements }: ElementsTreeProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [expandAll, setExpandAll] = useState(false);
+  const { language } = useLanguage();
+  const t = translations[language];
 
   return (
     <div className="flex h-full flex-col">
       <div className="border-b px-4 py-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3">
-          Elements Tree
+          {t.ui.elementsTree}
         </h2>
         <Input
-          placeholder="Search elements..."
+          placeholder={t.ui.searchElements}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="h-9"
@@ -99,7 +103,7 @@ export default function ElementsTree({ elements }: ElementsTreeProps) {
       <div className="flex-1 overflow-auto p-4">
         {elements.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-            No elements detected
+            {t.ui.noElementsDetected}
           </div>
         ) : (
           <div className="space-y-1">

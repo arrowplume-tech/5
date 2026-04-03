@@ -1,25 +1,29 @@
 import { JSDOM } from "jsdom";
 import type { ParsedElement, ComputedStyles, ElementPosition } from "@shared/conversion-types";
 
-interface LayoutContext {
-  originX: number; // Parent container's X origin
-  originY: number; // Parent container's Y origin
-  cumulativeY: number; // Current flow Y offset within container
-  cumulativeX: number; // Current flow X offset within container
-  isPositioned: boolean; // Whether this container establishes a containing block
+// Constants for size estimation in fallback mode
+const PPI = 96; // Pixels per inch
+const CHAR_WIDTH_AVG = 8; // Average character width in pixels
+const LINE_HEIGHT_AVG = 20; // Average line height in pixels
+const BLOCK_MARGIN_V = 10; // Vertical margin for block elements (px)
+const INLINE_INDENT = 20; // Indentation for nested elements (px)
+
+interface FlowState {
+  currentY: number; // Current Y position in flow (pixels)
+  paddingLeft: number; // Current left padding/indent (pixels)
 }
 
 export class HTMLParser {
   private dom: JSDOM;
   private elementIdCounter = 0;
-  private layoutStack: LayoutContext[] = [];
+  private documentWidth = 1280; // Slide width in pixels (13.33" * 96)
 
   constructor(html: string) {
-    // Create a JSDOM instance with a complete HTML document
+    // Wrap HTML if it's a fragment
     const fullHtml = html.includes("<!DOCTYPE") ? html : `
       <!DOCTYPE html>
       <html>
-        <head><style>body { margin: 0; padding: 0; }</style></head>
+        <head><style>body { font-family: Arial; font-size: 16px; margin: 0; padding: 0; }</style></head>
         <body>${html}</body>
       </html>
     `;
@@ -28,317 +32,169 @@ export class HTMLParser {
 
   parse(): ParsedElement[] {
     const body = this.dom.window.document.body;
-    // Initialize root layout context (root is a positioning context)
-    this.layoutStack = [{ originX: 0, originY: 0, cumulativeY: 0, cumulativeX: 0, isPositioned: true }];
-    return this.parseElement(body).children;
-  }
-
-  private parseElement(element: Element): ParsedElement {
-    const window = this.dom.window;
-    const computedStyle = window.getComputedStyle(element);
+    // Start from top of slide with initial padding
+    const flowState: FlowState = { currentY: 20, paddingLeft: 20 };
     
-    const styles = this.extractStyles(computedStyle);
-    const position = this.calculatePosition(element, computedStyle);
-    const textContent = this.getDirectTextContent(element);
+    console.log("[HTMLParser] Starting vertical flow parsing (fallback mode)");
+    const result = this.processNode(body, flowState);
+    console.log(`[HTMLParser] Parsed ${result.length} root elements in fallback mode`);
     
-    const parsedElement: ParsedElement = {
-      id: `el-${this.elementIdCounter++}`,
-      tagName: element.tagName.toLowerCase(),
-      textContent,
-      styles,
-      position,
-      children: [],
-    };
-
-    // Log detailed element information
-    console.log(`[HTMLParser] Parsed: <${parsedElement.tagName}> id=${parsedElement.id}`, {
-      text: textContent ? `"${textContent}"` : "(no text)",
-      position: `x:${position.x.toFixed(2)}" y:${position.y.toFixed(2)}" w:${position.width.toFixed(2)}" h:${position.height.toFixed(2)}"`,
-      background: styles.backgroundColor || "none",
-      borderRadius: styles.borderRadius || "none",
-    });
-
-    // Parse children with a new layout context
-    if (element.children.length > 0) {
-      // Save current context and create new one for children
-      const parentContext = this.getCurrentContext();
-      const paddingTop = this.parseDimension(computedStyle.paddingTop) || 0;
-      const paddingLeft = this.parseDimension(computedStyle.paddingLeft) || 0;
-      
-      // Check if this element establishes a new positioning context
-      const positionValue = computedStyle.position || "static";
-      const isPositioningContext = positionValue !== "static";
-      
-      // Children are positioned relative to parent's content box
-      this.pushContext({
-        originX: position.x * 96 + paddingLeft,
-        originY: position.y * 96 + paddingTop,
-        cumulativeY: 0,
-        cumulativeX: 0,
-        isPositioned: isPositioningContext,
-      });
-      
-      const children = Array.from(element.children);
-      parsedElement.children = children
-        .filter((child) => this.shouldIncludeElement(child))
-        .map((child) => this.parseElement(child));
-      
-      // Restore parent context
-      this.popContext();
-    }
-
-    return parsedElement;
+    return result;
   }
 
-  private getCurrentContext(): LayoutContext {
-    return this.layoutStack[this.layoutStack.length - 1];
-  }
-
-  private getNearestPositioningContext(): LayoutContext {
-    // Find the nearest ancestor that establishes a positioning context
-    for (let i = this.layoutStack.length - 1; i >= 0; i--) {
-      if (this.layoutStack[i].isPositioned) {
-        return this.layoutStack[i];
-      }
-    }
-    // Fallback to root (should always exist)
-    return this.layoutStack[0];
-  }
-
-  private pushContext(context: LayoutContext): void {
-    this.layoutStack.push(context);
-  }
-
-  private popContext(): void {
-    if (this.layoutStack.length > 1) {
-      this.layoutStack.pop();
-    }
-  }
-
-  private extractStyles(style: CSSStyleDeclaration): ComputedStyles {
-    return {
-      backgroundColor: style.backgroundColor || undefined,
-      color: style.color || undefined,
-      fontSize: style.fontSize || undefined,
-      fontFamily: style.fontFamily || undefined,
-      fontWeight: style.fontWeight || undefined,
-      fontStyle: style.fontStyle || undefined,
-      textAlign: style.textAlign || undefined,
-      width: style.width || undefined,
-      height: style.height || undefined,
-      borderRadius: style.borderRadius || undefined,
-      borderWidth: style.borderWidth || undefined,
-      borderStyle: style.borderStyle || undefined,
-      borderColor: style.borderColor || undefined,
-      padding: style.padding || undefined,
-      margin: style.margin || undefined,
-      display: style.display || undefined,
-      position: style.position || undefined,
-      top: style.top || undefined,
-      left: style.left || undefined,
-      transform: style.transform || undefined,
-      opacity: style.opacity || undefined,
-    };
-  }
-
-  private calculatePosition(element: Element, style: CSSStyleDeclaration): ElementPosition {
-    // Parse dimensions from inline styles and computed styles
-    // JSDOM's getBoundingClientRect doesn't work without a layout engine
-    const pxToInches = (px: number) => px / 96;
-    
-    // Get element to check for inline styles
-    const el = element as HTMLElement;
+  /**
+   * Recursively processes nodes, building them in a vertical flow.
+   * This approach doesn't try to replicate complex CSS positioning,
+   * but instead builds a simple, readable list of elements stacked vertically.
+   */
+  private processNode(element: Element, flowState: FlowState): ParsedElement[] {
+    const result: ParsedElement[] = [];
+    const styles = this.extractBasicStyles(element);
     const tagName = element.tagName.toLowerCase();
-    const context = this.getCurrentContext();
     
-    // Parse width - try inline style first, then computed, then default
-    let widthPx = this.parseDimension(el.style.width) || this.parseDimension(style.width);
-    if (!widthPx || widthPx === 0) {
-      // Check for max-width
-      const maxWidth = this.parseDimension(el.style.maxWidth) || this.parseDimension(style.maxWidth);
-      widthPx = maxWidth || this.getDefaultWidth(tagName);
+    // 1. Determine if element is block or inline (simplified)
+    const isBlock = this.isBlockElement(tagName, styles.display);
+    
+    // Skip hidden elements
+    if (styles.display === 'none' || styles.opacity === '0') {
+      return [];
+    }
+
+    // 2. Extract direct text content (only immediate text nodes)
+    const ownText = this.getDirectTextContent(element);
+    
+    // 3. Estimate dimensions based on content
+    let estimatedHeight = 0;
+    let estimatedWidth = this.documentWidth - flowState.paddingLeft - 20; // Right padding
+
+    if (ownText && ownText.length > 0) {
+      // Rough height estimation
+      const charsPerLine = Math.max(1, Math.floor(estimatedWidth / CHAR_WIDTH_AVG));
+      const lines = Math.ceil(ownText.length / charsPerLine) || 1;
+      estimatedHeight = lines * LINE_HEIGHT_AVG;
     }
     
-    // Parse height - try inline style first, then computed, then default
-    let heightPx = this.parseDimension(el.style.height) || this.parseDimension(style.height);
-    if (!heightPx || heightPx === 0) {
-      heightPx = this.getDefaultHeight(tagName);
+    // Add top margin for block elements
+    if (isBlock) {
+      flowState.currentY += BLOCK_MARGIN_V;
     }
+
+    // 4. Create element if it has visible content (text, background, border, or border-radius with children)
+    const currentY = flowState.currentY;
+    const currentX = flowState.paddingLeft;
+    const hasVisibleContent = ownText || styles.backgroundColor || styles.borderWidth || styles.borderRadius;
     
-    // Parse margins
-    const marginTop = this.parseDimension(style.marginTop) || 0;
-    const marginBottom = this.parseDimension(style.marginBottom) || 0;
-    const marginLeft = this.parseDimension(style.marginLeft) || 0;
-    const marginRight = this.parseDimension(style.marginRight) || 0;
-    
-    // Determine positioning
-    const position = style.position || "static";
-    let leftPx = 0;
-    let topPx = 0;
-    
-    if (position === "fixed") {
-      // Fixed positioned - always relative to slide root (viewport in CSS)
-      // Handle left/right and top/bottom
-      const hasLeft = (el.style.left || style.left);
-      const hasRight = (el.style.right || style.right);
-      const hasTop = (el.style.top || style.top);
-      const hasBottom = (el.style.bottom || style.bottom);
+    if (hasVisibleContent) {
+      // Set minimum height for containers
+      const displayHeight = estimatedHeight > 0 ? estimatedHeight : (isBlock ? 20 : 0);
       
-      if (hasLeft) {
-        leftPx = this.parseDimension(el.style.left) || this.parseDimension(style.left) || 0;
-      } else if (hasRight) {
-        // Right edge positioning: assume 13.333 inch slide width (1280px @ 96dpi - wide screen 16:9)
-        const slideWidth = 1280;
-        const rightPx = this.parseDimension(el.style.right) || this.parseDimension(style.right) || 0;
-        leftPx = slideWidth - widthPx - rightPx;
+      const parsedEl: ParsedElement = {
+        id: `el-${this.elementIdCounter++}`,
+        tagName,
+        textContent: ownText,
+        styles,
+        position: {
+          x: currentX / PPI,
+          y: currentY / PPI,
+          width: Math.max(0.1, estimatedWidth / PPI), // Minimum width to avoid zero-width elements
+          height: Math.max(0.1, displayHeight / PPI)  // Minimum height
+        },
+        children: []
+      };
+      
+      result.push(parsedEl);
+      
+      // Move Y cursor down for block elements with text
+      if (isBlock && ownText) {
+        flowState.currentY += displayHeight;
       }
+
+      console.log(
+        `[HTMLParser] Created element: <${tagName}> id=${parsedEl.id} ` +
+        `text="${ownText.substring(0, 30)}${ownText.length > 30 ? '...' : ''}" ` +
+        `pos=(${(currentX/PPI).toFixed(2)}", ${(currentY/PPI).toFixed(2)}") ` +
+        `size=(${(estimatedWidth/PPI).toFixed(2)}", ${(displayHeight/PPI).toFixed(2)}")`
+      );
+    }
+
+    // 5. Process children
+    const children = Array.from(element.children);
+    if (children.length > 0) {
+      // Increase indentation for nested elements
+      const oldPadding = flowState.paddingLeft;
+      flowState.paddingLeft += INLINE_INDENT;
       
-      if (hasTop) {
-        topPx = this.parseDimension(el.style.top) || this.parseDimension(style.top) || 0;
-      } else if (hasBottom) {
-        // Bottom edge positioning: assume 7.5 inch slide height (720px @ 96dpi)
-        const slideHeight = 720;
-        const bottomPx = this.parseDimension(el.style.bottom) || this.parseDimension(style.bottom) || 0;
-        topPx = slideHeight - heightPx - bottomPx;
-      }
-    } else if (position === "absolute") {
-      // Absolutely positioned - relative to nearest positioning context
-      const positioningContext = this.getNearestPositioningContext();
+      const childElements: ParsedElement[] = [];
       
-      const hasLeft = (el.style.left || style.left);
-      const hasRight = (el.style.right || style.right);
-      const hasTop = (el.style.top || style.top);
-      const hasBottom = (el.style.bottom || style.bottom);
-      
-      if (hasLeft) {
-        const explicitLeft = this.parseDimension(el.style.left) || this.parseDimension(style.left) || 0;
-        leftPx = positioningContext.originX + explicitLeft;
-      } else if (hasRight) {
-        // Right edge positioning - need container width (approximate for MVP)
-        const containerWidth = 1280; // Default assumption (wide screen 16:9)
-        const rightPx = this.parseDimension(el.style.right) || this.parseDimension(style.right) || 0;
-        leftPx = positioningContext.originX + containerWidth - widthPx - rightPx;
-      } else {
-        leftPx = positioningContext.originX;
-      }
-      
-      if (hasTop) {
-        const explicitTop = this.parseDimension(el.style.top) || this.parseDimension(style.top) || 0;
-        topPx = positioningContext.originY + explicitTop;
-      } else if (hasBottom) {
-        // Bottom edge positioning - need container height (approximate for MVP)
-        const containerHeight = 720; // Default assumption
-        const bottomPx = this.parseDimension(el.style.bottom) || this.parseDimension(style.bottom) || 0;
-        topPx = positioningContext.originY + containerHeight - heightPx - bottomPx;
-      } else {
-        topPx = positioningContext.originY;
-      }
-    } else {
-      // Flow layout - position relative to parent with cumulative offset
-      const display = style.display || "block";
-      
-      if (display === "inline" || display === "inline-block") {
-        // Inline elements flow horizontally
-        leftPx = context.originX + context.cumulativeX + marginLeft;
-        topPx = context.originY + context.cumulativeY;
-        // Update horizontal flow for next inline sibling
-        context.cumulativeX += marginLeft + widthPx + marginRight;
-      } else {
-        // Block elements flow vertically
-        leftPx = context.originX + marginLeft;
-        topPx = context.originY + context.cumulativeY + marginTop;
-        
-        // Update cumulative Y for next sibling
-        context.cumulativeY += marginTop + heightPx + marginBottom;
-        context.cumulativeX = 0; // Reset horizontal position for next line
-      }
-      
-      // For position: relative or sticky, apply offset adjustments
-      if (position === "relative" || position === "sticky") {
-        // Handle left/right offsets
-        const hasLeft = (el.style.left || style.left);
-        const hasRight = (el.style.right || style.right);
-        if (hasLeft) {
-          const offsetLeft = this.parseDimension(el.style.left) || this.parseDimension(style.left) || 0;
-          leftPx += offsetLeft;
-        } else if (hasRight) {
-          const offsetRight = this.parseDimension(el.style.right) || this.parseDimension(style.right) || 0;
-          leftPx -= offsetRight; // Right offset moves element left
+      for (const child of children) {
+        // Skip non-visual elements
+        if (this.shouldSkipElement(child)) {
+          continue;
         }
-        
-        // Handle top/bottom offsets
-        const hasTop = (el.style.top || style.top);
-        const hasBottom = (el.style.bottom || style.bottom);
-        if (hasTop) {
-          const offsetTop = this.parseDimension(el.style.top) || this.parseDimension(style.top) || 0;
-          topPx += offsetTop;
-        } else if (hasBottom) {
-          const offsetBottom = this.parseDimension(el.style.bottom) || this.parseDimension(style.bottom) || 0;
-          topPx -= offsetBottom; // Bottom offset moves element up
-        }
+        const processedChildren = this.processNode(child, flowState);
+        childElements.push(...processedChildren);
       }
+
+      // Attach children to last element if it exists, otherwise return as siblings
+      if (result.length > 0 && childElements.length > 0) {
+        result[result.length - 1].children = childElements;
+      } else if (childElements.length > 0) {
+        result.push(...childElements);
+      }
+      
+      // Restore indentation
+      flowState.paddingLeft = oldPadding;
     }
-    
-    return {
-      x: pxToInches(leftPx),
-      y: pxToInches(topPx),
-      width: pxToInches(widthPx),
-      height: pxToInches(heightPx),
-    };
+
+    // Add bottom margin for block elements
+    if (isBlock && result.length > 0) {
+      flowState.currentY += BLOCK_MARGIN_V;
+    }
+
+    return result;
   }
 
-  private parseDimension(value: string | undefined): number {
-    if (!value) return 0;
+  private isBlockElement(tagName: string, display?: string): boolean {
+    if (display === 'block' || display === 'flex' || display === 'grid') return true;
+    if (display === 'inline') return false;
     
-    // Handle px values
-    if (value.includes("px")) {
-      return parseFloat(value);
-    }
-    
-    // Handle percentage (assume 1000px container for now)
-    if (value.includes("%")) {
-      const percent = parseFloat(value);
-      return (percent / 100) * 1000;
-    }
-    
-    // Try to parse as number
-    const num = parseFloat(value);
-    return isNaN(num) ? 0 : num;
+    const blockTags = [
+      'div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+      'ul', 'ol', 'li', 'section', 'article', 'header', 'footer',
+      'table', 'tr', 'td', 'th', 'thead', 'tbody', 'hr'
+    ];
+    return blockTags.includes(tagName);
   }
 
-  private getDefaultWidth(tagName: string): number {
-    // Default widths in pixels for common elements
-    const defaults: Record<string, number> = {
-      h1: 600,
-      h2: 500,
-      h3: 400,
-      h4: 350,
-      h5: 300,
-      h6: 250,
-      p: 500,
-      span: 200,
-      div: 400,
-      button: 150,
-    };
-    return defaults[tagName] || 400;
+  private extractBasicStyles(element: Element): ComputedStyles {
+    try {
+      const win = this.dom.window;
+      const style = win.getComputedStyle(element);
+      
+      return {
+        backgroundColor: this.parseColor(style.backgroundColor),
+        color: this.parseColor(style.color),
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        textAlign: style.textAlign,
+        borderWidth: style.borderWidth,
+        borderStyle: style.borderStyle,
+        borderColor: this.parseColor(style.borderColor),
+        borderRadius: style.borderRadius,
+        display: style.display,
+        opacity: style.opacity,
+      };
+    } catch (e) {
+      console.warn("[HTMLParser] Error extracting styles:", e);
+      return {};
+    }
   }
 
-  private getDefaultHeight(tagName: string): number {
-    // Default heights in pixels for common elements
-    const defaults: Record<string, number> = {
-      h1: 60,
-      h2: 50,
-      h3: 40,
-      h4: 35,
-      h5: 30,
-      h6: 25,
-      p: 30,
-      span: 20,
-      div: 200,
-      button: 40,
-      hr: 2,
-    };
-    return defaults[tagName] || 100;
+  private parseColor(color: string | null): string | undefined {
+    if (!color || color === 'transparent' || color === 'rgba(0, 0, 0, 0)') {
+      return undefined;
+    }
+    return color;
   }
 
   private getDirectTextContent(element: Element): string {
@@ -346,15 +202,34 @@ export class HTMLParser {
     const nodes = Array.from(element.childNodes);
     for (const node of nodes) {
       if (node.nodeType === 3) { // Text node
-        text += node.textContent?.trim() || "";
+        const content = node.textContent;
+        if (content && content.trim().length > 0) {
+          text += content.trim() + " ";
+        }
       }
     }
-    return text;
+    return text.trim();
   }
 
-  private shouldIncludeElement(element: Element): boolean {
-    // Skip script, style, and other non-visual elements
-    const skipTags = ["script", "style", "meta", "link", "title"];
-    return !skipTags.includes(element.tagName.toLowerCase());
+  private shouldSkipElement(element: Element): boolean {
+    const tagName = element.tagName.toLowerCase();
+    const skipTags = ['script', 'style', 'meta', 'link', 'title', 'noscript'];
+    
+    if (skipTags.includes(tagName)) {
+      return true;
+    }
+
+    // Skip hidden elements
+    try {
+      const win = this.dom.window;
+      const style = win.getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden') {
+        return true;
+      }
+    } catch (e) {
+      // Ignore error
+    }
+
+    return false;
   }
 }

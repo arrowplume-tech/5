@@ -1,0 +1,201 @@
+Last login: Sun Mar  8 18:35:36 on ttys000
+oleg@MacBook-Pro-Oleg PastedSlideShotglm1 % npm run dev 
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+7:25:17 PM [express] serving on port 5000
+
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+
+=== DEBUG: RAW HTML RECEIVED ===
+HTML length: 424
+CSS Sources found:
+  - <style> tags: 0
+  - <link stylesheet>: 0
+  - inline style= attributes: 4
+  - @import statements: 0
+
+HTML preview (first 1500 chars):
+<div style="background: #1a1a2e; padding: 80px 40px; text-align: center; color: white;">
+  <h1 style="font-size: 48px; margin: 0 0 24px 0;">Welcome to SlideShot</h1>
+  <p style="font-size: 20px; margin: 0 0 32px 0; opacity: 0.8;">Convert HTML to PowerPoint with native elements</p>
+  <div style="display: inline-block; background: #667eea; padding: 16px 32px; border-radius: 8px; font-weight: bold;">Get Started</div>
+</div>
+=== END DEBUG ===
+
+[API] Starting conversion with options: {
+  slideWidth: 13.333,
+  slideHeight: 7.5,
+  preserveImages: true,
+  optimizeShapes: true,
+  mergeTextBoxes: false,
+  useBrowserLayout: true
+}
+[Pipeline] Step 1: Playwright layout collection
+[PlaywrightLayoutCollector] Launching Chromium headless browser...
+[PlaywrightLayoutCollector] Chromium browser launched successfully
+[PlaywrightLayoutCollector] 📥 Input HTML length: 590
+[PlaywrightLayoutCollector] 📥 Input HTML preview (first 500 chars): <!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  </style>
+  
+</head>
+<body><div style="background: #1a1a2e; padding: 80px 40px; text-align: center; color: white;"><h1 style="font-size: 48px; margin: 0 0 24px 0;">Welcome to SlideShot</h1><p style="font-size: 20px; margin: 0 0 32px 0; opacity: 0.8;">Convert HTML to PowerPoint with native elements</p><div style="display: inline-block; background: #667eea; padding:
+[PlaywrightLayoutCollector] 📊 HTML structure analysis:
+[PlaywrightLayoutCollector]    - <style> tags: 1
+[PlaywrightLayoutCollector]    - <link> tags: 0
+[PlaywrightLayoutCollector]    - stylesheet links: 0
+[PlaywrightLayoutCollector]    - inline styles: 4
+[PlaywrightLayoutCollector] Setting HTML content...
+[PlaywrightLayoutCollector] 📦 Found 0 @import statements
+[PlaywrightLayoutCollector] 📄 Using HTML with existing structure
+[PlaywrightLayoutCollector] 📊 Final HTML: 1 <style> tags, 0 stylesheet links
+[PlaywrightLayoutCollector] ✓ Page loaded
+[PlaywrightLayoutCollector] ✓ Styles applied
+[PlaywrightLayoutCollector] Extracting layout data from DOM...
+[PlaywrightLayoutCollector] Collected layout data for 7 elements
+[PlaywrightLayoutCollector] Shifting coordinates by (-0.00", -0.00")
+[PlaywrightLayoutCollector] Coordinates normalized to start from (0, 0)
+[Playwright] el-1 <div> {
+  text: "(no text)"
+  position: x:0.00" y:0.00" w:13.33" h:3.58"
+  background: rgb(26, 26, 46)
+  class: ""
+  borderRadius: 0px
+  fontSize: 16px
+}
+  [Playwright] el-2 <h1> {
+    text: "Welcome to SlideShot"
+    position: x:0.42" y:0.83" w:12.50" h:0.57"
+    background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+    class: ""
+    borderRadius: 0px
+    fontSize: 48px
+  }
+    [Playwright] el-o7jvf51bh <textnode> {
+      text: "Welcome to SlideShot"
+      position: x:4.05" y:0.84" w:5.24" h:0.55"
+      background: transparent
+      class: ""
+      borderRadius: 0px
+      fontSize: 48px
+    }
+  [Playwright] el-3 <p> {
+    text: "Convert HTML to PowerPoint wit..."
+    position: x:0.42" y:1.66" w:12.50" h:0.24"
+    background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+    class: ""
+    borderRadius: 0px
+    fontSize: 20px
+  }
+    [Playwright] el-c9ajr9vqe <textnode> {
+      text: "Convert HTML to PowerPoint wit..."
+      position: x:4.34" y:1.66" w:4.65" h:0.23"
+      background: transparent
+      class: ""
+      borderRadius: 0px
+      fontSize: 20px
+    }
+  [Playwright] el-4 <div> {
+    text: "Get Started"
+    position: x:5.88" y:2.23" w:1.57" h:0.52"
+    background: rgb(102, 126, 234)
+    class: ""
+    borderRadius: 8px
+    fontSize: 16px
+  }
+    [Playwright] el-4f4usgdj7 <textnode> {
+      text: "Get Started"
+      position: x:6.22" y:2.40" w:0.90" h:0.18"
+      background: transparent
+      class: ""
+      borderRadius: 0px
+      fontSize: 16px
+    }
+[Pipeline] Step 2: Classifying elements
+[Classifier] Merged textnode children + inline elements of <h1> into text: "Welcome to SlideShot"
+[Classifier] Text runs: "Welcome to SlideShot" [B]
+[Classifier] el-2 <h1> → text { text: "Welcome to SlideShot", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <p> into text: "Convert HTML to PowerPoint with native elements"
+[Classifier] Text runs: "Convert HTML to PowerPoint with native elements"
+[Classifier] el-3 <p> → text { text: "Convert HTML to PowerPoint with native e", reason: 'text tag without visual background' }
+[Classifier] ✅ Merged text with styles (1 runs, 0 breaks) → "Get Started..."
+[Classifier] el-4 <div> → roundRect ⚠️ TEXT WILL BE LOST! { text: "Get Started", reason: 'background + border-radius: 8px' }
+  → roundRect details: position=(5.88", 2.23", 1.57", 0.52"), borderRadius=8px, bg=rgb(102, 126, 234)
+[Classifier] el-1 <div> → rect { text: "(no text)", reason: 'default rectangle' }
+[Pipeline] Step 3: Semantic layout analysis
+
+[Sieve] 🕵️‍♂️ Starting Semantic Layout Analysis...
+[Sieve] ✅ Complete: 1 groups, 0 patterns
+[Pipeline] Step 4: Converting styles
+[StyleConverter] Set color for el-1: rgb(255, 255, 255) → FFFFFF
+[StyleConverter] Set color for el-2: rgb(255, 255, 255) → FFFFFF
+[StyleConverter] Set color for el-3: rgb(255, 255, 255) → FFFFFF
+[StyleConverter] Set color for el-4: rgb(255, 255, 255) → FFFFFF
+[Pipeline] Step 5: Processing z-index and stacking
+[Pipeline] Step 6: Checking overflow
+[Pipeline] Step 7: Optimizing elements
+[Optimizer] 📊 Optimization complete: 4 → 4 elements
+[Optimizer]    Removed empty: 0
+[Optimizer]    Merged texts: 0
+[Optimizer]    Simplified: 0
+[Optimizer]    Duplicates: 0
+[Pipeline] Step 8: Generating PPTX
+[PPTXGenerator] Initialized with slide: 13.333" x 7.5"
+[PPTXGenerator] Rendering 1 root elements...
+[PPTXGenerator] 🔍 Debug element el-1 (rect): styles.fill=1A1A2E, styles.color=FFFFFF, text="undefined"
+[PPTXGenerator] 🔍 Debug element el-4 (roundRect): styles.fill=667EEA, styles.color=FFFFFF, text="Get Started"
+[PPTXGenerator] 📝 Using 1 textRuns: "Get Started" (16px, break=undefined)
+[PPTXGenerator] 🔍 Debug containerStyles.fill: 667EEA, color: FFFFFF
+[PPTXGenerator] 🔍 Debug: run.color=rgb(255, 255, 255), containerStyles.color=FFFFFF, textColor=rgb(255, 255, 255), containerBg=667EEA
+[PPTXGenerator] 📦 Render roundRect el-4: pos=(5.88", 2.23"), size=(1.57" x 0.52"), hasShape=true, content=["Get Started"...]
+[PPTXGenerator] ✅ Shape rendered: el-4
+[PPTXGenerator] ✅ Text overlaid on shape: el-4, color=000000
+[PPTXGenerator] 🔍 Debug element el-2 (text): styles.fill=undefined, styles.color=FFFFFF, text="Welcome to SlideShot"
+[PPTXGenerator] 📝 Using 1 textRuns: "Welcome to SlideShot" (undefinedpx, break=undefined)
+[PPTXGenerator] 🔍 Debug containerStyles.fill: undefined, color: FFFFFF
+[PPTXGenerator] 🔍 Debug: run.color=undefined, containerStyles.color=FFFFFF, textColor=FFFFFF, containerBg=undefined
+[PPTXGenerator] 📦 Render text el-2: pos=(0.42", 0.83"), size=(12.50" x 0.57"), hasShape=false, content=["Welcome to Slid"...]
+[PPTXGenerator] ✅ Text rendered: el-2, color=000000, textRuns=[{"text":"Welcome to SlideShot","options":{"fontSize":36,"fontFace":"Arial","color":"000000","bold":true,"objectName":"Text 3","line":{},"lineSpacing":null,"lineSpacingMultiple":null,"_bodyProp":{"autoFit":false,"anchor":"ctr","vert":null,"wrap":true}}}]
+[PPTXGenerator] 🔍 Debug element el-3 (text): styles.fill=undefined, styles.color=FFFFFF, text="Convert HTML to PowerPoint wit"
+[PPTXGenerator] 📝 Using 1 textRuns: "Convert HTML to Powe" (undefinedpx, break=undefined)
+[PPTXGenerator] 🔍 Debug containerStyles.fill: undefined, color: FFFFFF
+[PPTXGenerator] 🔍 Debug: run.color=undefined, containerStyles.color=FFFFFF, textColor=FFFFFF, containerBg=undefined
+[PPTXGenerator] 📦 Render text el-3: pos=(0.42", 1.66"), size=(12.50" x 0.24"), hasShape=false, content=["Convert HTML to"...]
+[PPTXGenerator] ✅ Text rendered: el-3, color=000000, textRuns=[{"text":"Convert HTML to PowerPoint with native elements","options":{"fontSize":15,"fontFace":"Arial","color":"000000","objectName":"Text 4","line":{},"lineSpacing":null,"lineSpacingMultiple":null,"_bodyProp":{"autoFit":false,"anchor":"ctr","vert":null,"wrap":true}}}]
+
+[Pipeline] 📊 Performance Metrics:
+[Pipeline]    Total time: 3101ms
+[Pipeline]    Preprocess: 1ms
+[Pipeline]    Collection: 3056ms
+[Pipeline]    Classification: 5ms
+[Pipeline]    Pattern Detection: 2ms
+[Pipeline]    Style Translation: 2ms
+[Pipeline]    Z-Index Processing: 1ms
+[Pipeline]    Overflow Check: 0ms
+[Pipeline]    Optimization: 1ms
+[Pipeline]    Generation: 33ms
+[Pipeline] 📈 Element Counts:
+[Pipeline]    Parsed: 7
+[Pipeline]    Classified: 4
+[Pipeline]    Optimized: 4
+[Pipeline] 🔧 Optimization Stats:
+[Pipeline]    Removed empty: 0
+[Pipeline]    Merged texts: 0
+[Pipeline]    Simplified shapes: 0
+[Pipeline]    Removed duplicates: 0
+[Pipeline] ⚠️ Overflow detected: 1 elements
+[API] ✅ Conversion completed in 3102ms, buffer size: 46.20KB
+[API] Encoding file to base64...
+[API] ✓ Base64 encoded: 61.60KB
+[API] Sending response...
+[API] ✅ Response sent successfully
+[PlaywrightLayoutCollector] Closing browser...
+7:25:39 PM [express] POST /api/convert 200 in 3115ms :: {"success":true,"logs":[{"level":"info","mes…
+[API] Pipeline cleanup completed
+

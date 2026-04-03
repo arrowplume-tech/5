@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ChevronUp, ChevronDown, Trash2, CheckCircle, AlertTriangle, XCircle, Circle, Code } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/lib/translations";
 
 export interface LogEntry {
   id: string;
@@ -26,6 +28,8 @@ interface ConversionLogProps {
 
 export default function ConversionLog({ logs, onClear }: ConversionLogProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const { language } = useLanguage();
+  const t = translations[language];
 
   const getIcon = (level: LogEntry["level"]) => {
     switch (level) {
@@ -65,7 +69,7 @@ export default function ConversionLog({ logs, onClear }: ConversionLogProps) {
       >
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Conversion Log
+            {t.ui.conversionLog}
           </h2>
           {logs.length > 0 && (
             <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
@@ -85,7 +89,7 @@ export default function ConversionLog({ logs, onClear }: ConversionLogProps) {
               data-testid="button-clear-log"
             >
               <Trash2 className="h-4 w-4 mr-2" />
-              Clear
+              {t.ui.clear}
             </Button>
           )}
           {isExpanded ? (
@@ -100,7 +104,7 @@ export default function ConversionLog({ logs, onClear }: ConversionLogProps) {
         <div className="h-48 overflow-y-auto border-t bg-muted/20 p-4">
           {logs.length === 0 ? (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-              No logs yet
+              {t.ui.noLogsYet}
             </div>
           ) : (
             <div className="space-y-2">

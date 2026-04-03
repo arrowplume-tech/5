@@ -15,7 +15,11 @@ export async function convertHtmlToPptx(
   html: string,
   options?: ConversionOptions
 ): Promise<ConversionResult> {
-  const response = await fetch("/api/convert", {
+  // Используем BASE_URL из Vite (подставляется автоматически: /pptx/ в продакшене, / в девелопменте)
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, ''); // убираем trailing slash
+  const apiPath = `${baseUrl}/api/convert`;
+  
+  const response = await fetch(apiPath, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

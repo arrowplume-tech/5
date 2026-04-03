@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlideShot Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: #fff;
+            border-radius: 16px;
+            border: 1px solid #eef2f6;
+            padding: 30px 40px;
+            max-width: 13.333in;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #15293f;
+            margin-bottom: 20px;
+        }
+        
+        .metric-box {
+            background-color: #fdfdff;
+            border-radius: 12px;
+            border: 1px solid #eef2f6;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .metric-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #5a6a7b;
+            margin-bottom: 8px;
+        }
+        
+        .metric-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #007bff;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        thead th {
+            background-color: #6c757d;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid #eef2f6;
+        }
+        
+        tbody td {
+            padding: 12px;
+            border: 1px solid #eef2f6;
+            color: #15293f;
+        }
+        
+        tbody tr:nth-child(odd) {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Тестовый слайд</h1>
+        
+        <div class="metric-box">
+            <div class="metric-title">Метрика 1: Значение</div>
+            <div class="metric-value">~ 825 млн. руб.</div>
+        </div>
+        
+        <div class="metric-box">
+            <div class="metric-title">Метрика 2: Статус</div>
+            <div class="metric-value">✅ Готово</div>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Год</th>
+                    <th>Прогноз кол-ва</th>
+                    <th>Прогноз затрат</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>2027</td>
+                    <td>7,2</td>
+                    <td>1 726</td>
+                </tr>
+                <tr>
+                    <td>2037</td>
+                    <td>11,8</td>
+                    <td>6 927</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

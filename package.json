@@ -5,11 +5,12 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development tsx server/index.ts",
-    "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
-    "start": "NODE_ENV=production node dist/index.js",
+    "build": "NODE_ENV=production vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
+    "start": "NODE_ENV=production PLAYWRIGHT_BROWSERS_PATH=/www/server/ms-playwright HOME=/tmp XDG_RUNTIME_DIR=/tmp node dist/index.js",
     "check": "tsc",
+    "test:parent-shift": "tsx server/tests/parent_shift_test.ts",
     "db:push": "drizzle-kit push",
-    "postinstall": "playwright install firefox",
+    "postinstall": "playwright install chromium --with-deps",
     "verify-playwright": "node scripts/verify-playwright.js"
   },
   "dependencies": {
@@ -56,6 +57,7 @@
     "express": "^4.21.2",
     "express-session": "^1.18.1",
     "framer-motion": "^11.13.1",
+    "image-size": "^2.0.2",
     "input-otp": "^1.4.2",
     "jsdom": "^27.1.0",
     "lucide-react": "^0.453.0",
@@ -90,6 +92,7 @@
     "@types/connect-pg-simple": "^7.0.3",
     "@types/express": "4.17.21",
     "@types/express-session": "^1.18.0",
+    "@types/image-size": "^0.7.0",
     "@types/node": "20.16.11",
     "@types/passport": "^1.0.16",
     "@types/passport-local": "^1.0.38",

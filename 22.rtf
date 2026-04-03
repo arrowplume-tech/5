@@ -1,0 +1,1108 @@
+oleg@MacBook-Pro-Oleg PastedSlideShotglm1 % npm run dev 
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+7:33:55 PM [express] serving on port 5000
+
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+
+=== DEBUG: RAW HTML RECEIVED ===
+HTML length: 8900
+CSS Sources found:
+  - <style> tags: 1
+  - <link stylesheet>: 0
+  - inline style= attributes: 0
+  - @import statements: 1
+
+HTML preview (first 1500 chars):
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Детализация расчета: Тираж</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: #eef2f6;
+        font-family: 'Roboto', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .slide {
+        width: 1280px;
+        height: 720px;
+        background-color: #fff;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 8px;
+    }
+
+    /* Header */
+    .header {
+        background: white;
+        padding: 30px 50px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header-title h1 {
+        margin: 0;
+        font-size: 28px;
+        color: #333;
+        font-weight: 700;
+    }
+
+    .header-title p {
+        margin: 5px 0 0 0;
+        color: #666;
+        font-size: 16px;
+    }
+
+    .badge {
+        background: #d1e7dd;
+        color: #0f5132;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 14px;
+        border: 1px solid #badbcc;
+    }
+
+    /* Content Flow */
+    .flow-container {
+   
+=== END DEBUG ===
+
+[API] Starting conversion with options: {
+  slideWidth: 13.333,
+  slideHeight: 7.5,
+  preserveImages: true,
+  optimizeShapes: true,
+  mergeTextBoxes: false,
+  useBrowserLayout: true
+}
+[Pipeline] Step 1: Playwright layout collection
+[PlaywrightLayoutCollector] Launching Chromium headless browser...
+[PlaywrightLayoutCollector] Chromium browser launched successfully
+[PlaywrightLayoutCollector] 📥 Input HTML length: 8015
+[PlaywrightLayoutCollector] 📥 Input HTML preview (first 500 chars): <!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" c><title>Детализация расчета: Тираж</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: #eef2f6;
+        font-family: 'Roboto', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .slide {
+    
+[PlaywrightLayoutCollector] 📊 HTML structure analysis:
+[PlaywrightLayoutCollector]    - <style> tags: 1
+[PlaywrightLayoutCollector]    - <link> tags: 0
+[PlaywrightLayoutCollector]    - stylesheet links: 0
+[PlaywrightLayoutCollector]    - inline styles: 0
+[PlaywrightLayoutCollector] Setting HTML content...
+[PlaywrightLayoutCollector] 📦 Found 1 @import statements
+[PlaywrightLayoutCollector]    @import[0]: @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;...
+[PlaywrightLayoutCollector] 📄 Using HTML with existing structure
+[PlaywrightLayoutCollector] 📊 Final HTML: 1 <style> tags, 0 stylesheet links
+[PlaywrightLayoutCollector] ✓ Page loaded
+[PlaywrightLayoutCollector] ✓ Styles applied
+[PlaywrightLayoutCollector] Extracting layout data from DOM...
+[PlaywrightLayoutCollector] Collected layout data for 89 elements
+[PlaywrightLayoutCollector] Found 5 SVG elements to screenshot
+[PlaywrightLayoutCollector] ✅ Screenshotted SVG #0 (el-11)
+[PlaywrightLayoutCollector] ✅ Screenshotted SVG #1 (el-23)
+[PlaywrightLayoutCollector] ✅ Screenshotted SVG #2 (el-35)
+[PlaywrightLayoutCollector] ✅ Screenshotted SVG #3 (el-47)
+[PlaywrightLayoutCollector] ✅ Screenshotted SVG #4 (el-54)
+[PlaywrightLayoutCollector] 🎯 Found slide container: <div> class="slide" id=""
+[PlaywrightLayoutCollector] 📍 Found slide container: el-1 at (0.00", 0.00")
+[PlaywrightLayoutCollector] ✅ Extracted 3 elements from slide container
+[PlaywrightLayoutCollector] Coordinates normalized to start from (0, 0)
+[Playwright] el-2 <div> {
+  text: "(no text)"
+  position: x:0.00" y:0.00" w:13.33" h:1.21"
+  background: rgb(255, 255, 255)
+  class: "header"
+  borderRadius: 0px
+  fontSize: 16px
+}
+  [Playwright] el-3 <div> {
+    text: "(no text)"
+    position: x:0.52" y:0.31" w:5.84" h:0.57"
+    background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+    class: "header-title"
+    borderRadius: 0px
+    fontSize: 16px
+  }
+    [Playwright] el-4 <h1> {
+      text: "Детализация расчета: 2 Полугод..."
+      position: x:0.52" y:0.31" w:5.84" h:0.33"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: ""
+      borderRadius: 0px
+      fontSize: 28px
+    }
+      [Playwright] el-yqq4fxraq <textnode> {
+        text: "Детализация расчета: 2 Полугод..."
+        position: x:0.52" y:0.31" w:5.84" h:0.33"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 28px
+      }
+    [Playwright] el-5 <p> {
+      text: "Эффект: Контроль параметров се..."
+      position: x:0.52" y:0.70" w:5.84" h:0.19"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: ""
+      borderRadius: 0px
+      fontSize: 16px
+    }
+      [Playwright] el-usgdeesqy <textnode> {
+        text: "Эффект: Контроль параметров се..."
+        position: x:0.52" y:0.70" w:4.57" h:0.19"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 16px
+      }
+  [Playwright] el-6 <div> {
+    text: "Масштабирование"
+    position: x:11.12" y:0.42" w:1.70" h:0.35"
+    background: rgb(209, 231, 221)
+    class: "badge"
+    borderRadius: 20px
+    fontSize: 14px
+  }
+    [Playwright] el-18r58wih0 <textnode> {
+      text: "Масштабирование"
+      position: x:11.29" y:0.52" w:1.34" h:0.17"
+      background: transparent
+      class: ""
+      borderRadius: 0px
+      fontSize: 14px
+    }
+[Playwright] el-7 <div> {
+  text: "(no text)"
+  position: x:0.00" y:1.21" w:13.33" h:5.63"
+  background: rgb(250, 251, 252)
+  class: "flow-container"
+  borderRadius: 0px
+  fontSize: 16px
+}
+  [Playwright] el-8 <div> {
+    text: "(no text)"
+    position: x:0.63" y:2.07" w:2.39" h:3.91"
+    background: rgb(255, 255, 255)
+    class: "step-card step-1"
+    borderRadius: 16px
+    fontSize: 16px
+  }
+    [Playwright] el-9 <div> {
+      text: "Шаг 1. Единица"
+      position: x:1.12" y:2.38" w:1.41" h:0.17"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-title"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-9cgd48veu <textnode> {
+        text: "Шаг 1. Единица"
+        position: x:1.12" y:2.38" w:1.41" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+    [Playwright] el-10 <div> {
+      text: "(no text)"
+      position: x:1.51" y:2.65" w:0.63" h:0.63"
+      background: rgb(244, 246, 249)
+      class: "step-icon"
+      borderRadius: 50%
+      fontSize: 16px
+    }
+      [Playwright] el-11 <svg> {
+        text: "(no text)"
+        position: x:1.65" y:2.80" w:0.33" h:0.33"
+        background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+        class: "step-svg"
+        borderRadius: 0px
+        fontSize: 16px
+      }
+        [Playwright] el-12 <path> {
+          text: "(no text)"
+          position: x:1.68" y:2.82" w:0.28" h:0.28"
+          background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+          class: ""
+          borderRadius: 0px
+          fontSize: 16px
+        }
+    [Playwright] el-13 <div> {
+      text: "Трудозатраты на 1 ПСв месяц"
+      position: x:1.04" y:3.48" w:1.56" h:0.42"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-math"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-j8asi7wmi <textnode> {
+        text: "Трудозатраты на 1 ПС"
+        position: x:1.04" y:3.53" w:1.56" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+      [Playwright] el-14 <br> {
+        text: "(no text)"
+        position: x:2.60" y:3.53" w:0.01" h:0.17"
+        background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+      [Playwright] el-pv17te6jd <textnode> {
+        text: "в месяц"
+        position: x:1.55" y:3.69" w:0.54" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+    [Playwright] el-15 <div> {
+      text: "9"
+      position: x:1.73" y:5.06" w:0.19" h:0.39"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-result"
+      borderRadius: 0px
+      fontSize: 32px
+    }
+      [Playwright] el-4tpcbwya1 <textnode> {
+        text: "9"
+        position: x:1.73" y:5.06" w:0.19" h:0.39"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 32px
+      }
+    [Playwright] el-16 <div> {
+      text: "чел.часов"
+      position: x:1.48" y:5.55" w:0.68" h:0.17"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-unit"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-kyz1ke76z <textnode> {
+        text: "чел.часов"
+        position: x:1.48" y:5.55" w:0.68" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+  [Playwright] el-17 <div> {
+    text: "(no text)"
+    position: x:3.02" y:3.60" w:1.01" h:0.42"
+    background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+    class: "arrow-container"
+    borderRadius: 0px
+    fontSize: 16px
+  }
+    [Playwright] el-18 <div> {
+      text: "(no text)"
+      position: x:3.02" y:3.80" w:1.01" h:0.02"
+      background: rgb(221, 221, 221)
+      class: "arrow-line"
+      borderRadius: 0px
+      fontSize: 16px
+    }
+    [Playwright] el-19 <div> {
+      text: "× 96 подстанций"
+      position: x:3.02" y:3.60" w:1.01" h:0.42"
+      background: rgb(255, 255, 255)
+      class: "arrow-badge"
+      borderRadius: 12px
+      fontSize: 12px
+    }
+      [Playwright] el-xopx4x6r9 <textnode> {
+        text: "× 96 "
+        position: x:3.15" y:3.67" w:0.25" h:0.15"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 12px
+      }
+      [Playwright] el-w8lx0pnl3 <textnode> {
+        text: "подстанций"
+        position: x:3.15" y:3.81" w:0.74" h:0.15"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 12px
+      }
+  [Playwright] el-20 <div> {
+    text: "(no text)"
+    position: x:4.03" y:2.07" w:2.39" h:3.91"
+    background: rgb(255, 255, 255)
+    class: "step-card step-2"
+    borderRadius: 16px
+    fontSize: 16px
+  }
+    [Playwright] el-21 <div> {
+      text: "Шаг 2. Объем"
+      position: x:4.61" y:2.38" w:1.21" h:0.17"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-title"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-go2vun88t <textnode> {
+        text: "Шаг 2. Объем"
+        position: x:4.61" y:2.38" w:1.21" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+    [Playwright] el-22 <div> {
+      text: "(no text)"
+      position: x:4.91" y:2.65" w:0.63" h:0.63"
+      background: rgb(244, 246, 249)
+      class: "step-icon"
+      borderRadius: 50%
+      fontSize: 16px
+    }
+      [Playwright] el-23 <svg> {
+        text: "(no text)"
+        position: x:5.05" y:2.80" w:0.33" h:0.33"
+        background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+        class: "step-svg"
+        borderRadius: 0px
+        fontSize: 16px
+      }
+        [Playwright] el-24 <path> {
+          text: "(no text)"
+          position: x:5.08" y:2.89" w:0.28" h:0.14"
+          background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+          class: ""
+          borderRadius: 0px
+          fontSize: 16px
+        }
+    [Playwright] el-25 <div> {
+      text: "Экономия по всему ДОв месяц"
+      position: x:4.42" y:3.48" w:1.60" h:0.42"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-math"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-j4w977yz5 <textnode> {
+        text: "Экономия по всему ДО"
+        position: x:4.42" y:3.53" w:1.60" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+      [Playwright] el-26 <br> {
+        text: "(no text)"
+        position: x:6.02" y:3.53" w:0.01" h:0.17"
+        background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+      [Playwright] el-6zu5ha007 <textnode> {
+        text: "в месяц"
+        position: x:4.95" y:3.69" w:0.54" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+    [Playwright] el-27 <div> {
+      text: "864"
+      position: x:4.94" y:5.06" w:0.56" h:0.39"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-result"
+      borderRadius: 0px
+      fontSize: 32px
+    }
+      [Playwright] el-cvh1nd5xt <textnode> {
+        text: "864"
+        position: x:4.94" y:5.06" w:0.56" h:0.39"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 32px
+      }
+    [Playwright] el-28 <div> {
+      text: "чел.часов"
+      position: x:4.88" y:5.55" w:0.68" h:0.17"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-unit"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-5d7w3d449 <textnode> {
+        text: "чел.часов"
+        position: x:4.88" y:5.55" w:0.68" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+  [Playwright] el-29 <div> {
+    text: "(no text)"
+    position: x:6.42" y:3.60" w:0.80" h:0.42"
+    background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+    class: "arrow-container"
+    borderRadius: 0px
+    fontSize: 16px
+  }
+    [Playwright] el-30 <div> {
+      text: "(no text)"
+      position: x:6.42" y:3.80" w:0.80" h:0.02"
+      background: rgb(221, 221, 221)
+      class: "arrow-line"
+      borderRadius: 0px
+      fontSize: 16px
+    }
+    [Playwright] el-31 <div> {
+      text: "× 6 месяцев"
+      position: x:6.42" y:3.60" w:0.80" h:0.42"
+      background: rgb(255, 255, 255)
+      class: "arrow-badge"
+      borderRadius: 12px
+      fontSize: 12px
+    }
+      [Playwright] el-tt8hijwow <textnode> {
+        text: "× 6 "
+        position: x:6.55" y:3.67" w:0.18" h:0.15"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 12px
+      }
+      [Playwright] el-tidnjdeoa <textnode> {
+        text: "месяцев"
+        position: x:6.55" y:3.81" w:0.53" h:0.15"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 12px
+      }
+  [Playwright] el-32 <div> {
+    text: "(no text)"
+    position: x:7.21" y:2.07" w:2.39" h:3.91"
+    background: rgb(255, 255, 255)
+    class: "step-card step-3"
+    borderRadius: 16px
+    fontSize: 16px
+  }
+    [Playwright] el-33 <div> {
+      text: "Шаг 3. Период"
+      position: x:7.76" y:2.38" w:1.29" h:0.17"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-title"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-6shof2xll <textnode> {
+        text: "Шаг 3. Период"
+        position: x:7.76" y:2.38" w:1.29" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+    [Playwright] el-34 <div> {
+      text: "(no text)"
+      position: x:8.10" y:2.65" w:0.63" h:0.63"
+      background: rgb(244, 246, 249)
+      class: "step-icon"
+      borderRadius: 50%
+      fontSize: 16px
+    }
+      [Playwright] el-35 <svg> {
+        text: "(no text)"
+        position: x:8.24" y:2.80" w:0.33" h:0.33"
+        background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+        class: "step-svg"
+        borderRadius: 0px
+        fontSize: 16px
+      }
+        [Playwright] el-36 <path> {
+          text: "(no text)"
+          position: x:8.28" y:2.81" w:0.25" h:0.28"
+          background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+          class: ""
+          borderRadius: 0px
+          fontSize: 16px
+        }
+    [Playwright] el-37 <div> {
+      text: "Итого часовза 2 полугодие"
+      position: x:7.89" y:3.48" w:1.03" h:0.42"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-math"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-hq6n6dmmd <textnode> {
+        text: "Итого часов"
+        position: x:7.99" y:3.53" w:0.83" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+      [Playwright] el-38 <br> {
+        text: "(no text)"
+        position: x:8.83" y:3.53" w:0.01" h:0.17"
+        background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+      [Playwright] el-1qo4npinj <textnode> {
+        text: "за 2 полугодие"
+        position: x:7.89" y:3.69" w:1.03" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+    [Playwright] el-39 <div> {
+      text: "5 184"
+      position: x:7.99" y:5.06" w:0.83" h:0.39"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-result"
+      borderRadius: 0px
+      fontSize: 32px
+    }
+      [Playwright] el-vvn1unp87 <textnode> {
+        text: "5 184"
+        position: x:7.99" y:5.06" w:0.83" h:0.39"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 32px
+      }
+    [Playwright] el-40 <div> {
+      text: "чел.часов"
+      position: x:8.07" y:5.55" w:0.68" h:0.17"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-unit"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-mrn3r77fw <textnode> {
+        text: "чел.часов"
+        position: x:8.07" y:5.55" w:0.68" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+  [Playwright] el-41 <div> {
+    text: "(no text)"
+    position: x:9.60" y:3.60" w:0.71" h:0.42"
+    background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+    class: "arrow-container"
+    borderRadius: 0px
+    fontSize: 16px
+  }
+    [Playwright] el-42 <div> {
+      text: "(no text)"
+      position: x:9.60" y:3.80" w:0.71" h:0.02"
+      background: rgb(221, 221, 221)
+      class: "arrow-line"
+      borderRadius: 0px
+      fontSize: 16px
+    }
+    [Playwright] el-43 <div> {
+      text: "× Ставка"
+      position: x:9.60" y:3.60" w:0.71" h:0.42"
+      background: rgb(255, 255, 255)
+      class: "arrow-badge"
+      borderRadius: 12px
+      fontSize: 12px
+    }
+      [Playwright] el-529opichn <textnode> {
+        text: "× "
+        position: x:9.74" y:3.67" w:0.07" h:0.15"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 12px
+      }
+      [Playwright] el-q8yebfs9u <textnode> {
+        text: "Ставка"
+        position: x:9.74" y:3.81" w:0.44" h:0.15"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 12px
+      }
+  [Playwright] el-44 <div> {
+    text: "(no text)"
+    position: x:10.32" y:2.07" w:2.39" h:3.91"
+    background: rgb(240, 247, 255)
+    class: "step-card step-4"
+    borderRadius: 16px
+    fontSize: 16px
+  }
+    [Playwright] el-45 <div> {
+      text: "Шаг 4. Финансы"
+      position: x:10.78" y:2.38" w:1.46" h:0.17"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-title"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-kfl68qadx <textnode> {
+        text: "Шаг 4. Финансы"
+        position: x:10.78" y:2.38" w:1.46" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+    [Playwright] el-46 <div> {
+      text: "(no text)"
+      position: x:11.20" y:2.65" w:0.63" h:0.63"
+      background: rgb(227, 242, 253)
+      class: "step-icon"
+      borderRadius: 50%
+      fontSize: 16px
+    }
+      [Playwright] el-47 <svg> {
+        text: "(no text)"
+        position: x:11.35" y:2.80" w:0.33" h:0.33"
+        background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+        class: "step-svg"
+        borderRadius: 0px
+        fontSize: 16px
+      }
+        [Playwright] el-48 <path> {
+          text: "(no text)"
+          position: x:11.37" y:2.82" w:0.28" h:0.28"
+          background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+          class: ""
+          borderRadius: 0px
+          fontSize: 16px
+        }
+    [Playwright] el-49 <div> {
+      text: "Экономический эффектза 2 полуг..."
+      position: x:10.67" y:3.48" w:1.68" h:0.42"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-math"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-w4cl14d2v <textnode> {
+        text: "Экономический эффект"
+        position: x:10.67" y:3.53" w:1.68" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+      [Playwright] el-50 <br> {
+        text: "(no text)"
+        position: x:12.36" y:3.53" w:0.01" h:0.17"
+        background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+      [Playwright] el-xfh4o9j9b <textnode> {
+        text: "за 2 полугодие"
+        position: x:11.00" y:3.69" w:1.03" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+    [Playwright] el-51 <div> {
+      text: "8 040"
+      position: x:11.10" y:5.06" w:0.83" h:0.39"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-result"
+      borderRadius: 0px
+      fontSize: 32px
+    }
+      [Playwright] el-9tnx7ya3e <textnode> {
+        text: "8 040"
+        position: x:11.10" y:5.06" w:0.83" h:0.39"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 32px
+      }
+    [Playwright] el-52 <div> {
+      text: "тыс. рублей"
+      position: x:11.10" y:5.55" w:0.82" h:0.17"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "step-unit"
+      borderRadius: 0px
+      fontSize: 14px
+    }
+      [Playwright] el-eens3o1y2 <textnode> {
+        text: "тыс. рублей"
+        position: x:11.10" y:5.55" w:0.82" h:0.17"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 14px
+      }
+[Playwright] el-53 <div> {
+  text: "(no text)"
+  position: x:0.00" y:6.83" w:13.33" h:0.67"
+  background: linear-gradient(90deg, rgb(25, 135, 84) 0%, rgb(32, 201, 151) 100%)
+  class: "footer"
+  borderRadius: 0px
+  fontSize: 16px
+}
+  [Playwright] el-54 <svg> {
+    text: "(no text)"
+    position: x:0.52" y:7.04" w:0.25" h:0.25"
+    background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+    class: "footer-icon"
+    borderRadius: 0px
+    fontSize: 16px
+  }
+    [Playwright] el-55 <path> {
+      text: "(no text)"
+      position: x:0.54" y:7.06" w:0.21" h:0.21"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: ""
+      borderRadius: 0px
+      fontSize: 16px
+    }
+  [Playwright] el-56 <span> {
+    text: "Расчет ставки:(Расчетный эффек..."
+    position: x:0.98" y:7.07" w:8.47" h:0.19"
+    background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+    class: "footer-text"
+    borderRadius: 0px
+    fontSize: 16px
+  }
+    [Playwright] el-aic53wixq <textnode> {
+      text: "Расчет ставки:"
+      position: x:0.98" y:7.07" w:1.17" h:0.19"
+      background: transparent
+      class: ""
+      borderRadius: 0px
+      fontSize: 16px
+    }
+    [Playwright] el-57 <span> {
+      text: "8 040 000 руб. / 5 184 час. ≈ ..."
+      position: x:2.15" y:7.07" w:3.33" h:0.19"
+      background: rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box
+      class: "footer-bold"
+      borderRadius: 0px
+      fontSize: 16px
+    }
+      [Playwright] el-688eroony <textnode> {
+        text: "8 040 000 руб. / 5 184 час. ≈ ..."
+        position: x:2.15" y:7.07" w:3.33" h:0.19"
+        background: transparent
+        class: ""
+        borderRadius: 0px
+        fontSize: 16px
+      }
+    [Playwright] el-abke5zqcv <textnode> {
+      text: "(Расчетный эффект для достижен..."
+      position: x:5.47" y:7.07" w:3.98" h:0.19"
+      background: transparent
+      class: ""
+      borderRadius: 0px
+      fontSize: 16px
+    }
+[Pipeline] Step 2: Classifying elements
+[Classifier] Merged textnode children + inline elements of <h1> into text: "Детализация расчета: 2 Полугодие 2025"
+[Classifier] Text runs: "Детализация расчета: 2 Полугодие 2025" [B]
+[Classifier] el-4 <h1> → text { text: "Детализация расчета: 2 Полугодие 2025", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <p> into text: "Эффект: Контроль параметров сети (Все м.р. ДО Хантос)"
+[Classifier] Text runs: "Эффект: Контроль параметров сети (Все м.р. ДО Хантос)"
+[Classifier] el-5 <p> → text { text: "Эффект: Контроль параметров сети (Все м.", reason: 'text tag without visual background' }
+[Classifier] el-3 <div> → rect { text: "(no text)", reason: 'default rectangle' }
+[Classifier] ✅ Merged text with styles (1 runs, 0 breaks) → "Масштабирование..."
+[Classifier] el-6 <div> → roundRect ⚠️ TEXT WILL BE LOST! { text: "Масштабирование", reason: 'background + border-radius: 20px' }
+  → roundRect details: position=(11.12", 0.42", 1.70", 0.35"), borderRadius=20px, bg=rgb(209, 231, 221)
+[Classifier] el-2 <div> → rect { text: "(no text)", reason: 'default rectangle' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "Шаг 1. Единица"
+[Classifier] Text runs: "Шаг 1. Единица" [B]
+[Classifier] el-9 <div> → text { text: "Шаг 1. Единица", reason: 'text tag without visual background' }
+[Classifier] 🖼️ Processing SVG element el-11 as image (PNG screenshot)
+[Classifier] el-10 <div> → ellipse { text: "(no text)", reason: 'border-radius: 50% + equal dimensions' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "Трудозатраты на 1 ПС в месяц"
+[Classifier] Text runs: "Трудозатраты на 1 ПС в месяц"
+[Classifier] el-13 <div> → text { text: "Трудозатраты на 1 ПСв месяц", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "9"
+[Classifier] Text runs: "9"
+[Classifier] el-15 <div> → text { text: "9", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "чел.часов"
+[Classifier] Text runs: "чел.часов"
+[Classifier] el-16 <div> → text { text: "чел.часов", reason: 'text tag without visual background' }
+[Classifier] el-8 <div> → roundRect { text: "(no text)", reason: 'background + border-radius: 16px' }
+  → roundRect details: position=(0.63", 2.07", 2.39", 3.91"), borderRadius=16px, bg=rgb(255, 255, 255)
+[Classifier] el-18 <div> → rect { text: "(no text)", reason: 'default rectangle' }
+[Classifier] ✅ Merged text with styles (2 runs, 0 breaks) → "× 96 подстанций..."
+[Classifier] el-19 <div> → roundRect ⚠️ TEXT WILL BE LOST! { text: "× 96 подстанций", reason: 'background + border-radius: 12px' }
+  → roundRect details: position=(3.02", 3.60", 1.01", 0.42"), borderRadius=12px, bg=rgb(255, 255, 255)
+[Classifier] el-17 <div> → rect { text: "(no text)", reason: 'default rectangle' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "Шаг 2. Объем"
+[Classifier] Text runs: "Шаг 2. Объем" [B]
+[Classifier] el-21 <div> → text { text: "Шаг 2. Объем", reason: 'text tag without visual background' }
+[Classifier] 🖼️ Processing SVG element el-23 as image (PNG screenshot)
+[Classifier] el-22 <div> → ellipse { text: "(no text)", reason: 'border-radius: 50% + equal dimensions' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "Экономия по всему ДО в месяц"
+[Classifier] Text runs: "Экономия по всему ДО в месяц"
+[Classifier] el-25 <div> → text { text: "Экономия по всему ДОв месяц", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "864"
+[Classifier] Text runs: "864"
+[Classifier] el-27 <div> → text { text: "864", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "чел.часов"
+[Classifier] Text runs: "чел.часов"
+[Classifier] el-28 <div> → text { text: "чел.часов", reason: 'text tag without visual background' }
+[Classifier] el-20 <div> → roundRect { text: "(no text)", reason: 'background + border-radius: 16px' }
+  → roundRect details: position=(4.03", 2.07", 2.39", 3.91"), borderRadius=16px, bg=rgb(255, 255, 255)
+[Classifier] Merged textnode children + inline elements of <div> into text: "Шаг 3. Период"
+[Classifier] Text runs: "Шаг 3. Период" [B]
+[Classifier] el-33 <div> → text { text: "Шаг 3. Период", reason: 'text tag without visual background' }
+[Classifier] 🖼️ Processing SVG element el-35 as image (PNG screenshot)
+[Classifier] el-34 <div> → ellipse { text: "(no text)", reason: 'border-radius: 50% + equal dimensions' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "Итого часов за 2 полугодие"
+[Classifier] Text runs: "Итого часов за 2 полугодие"
+[Classifier] el-37 <div> → text { text: "Итого часовза 2 полугодие", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "5 184"
+[Classifier] Text runs: "5 184"
+[Classifier] el-39 <div> → text { text: "5 184", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "чел.часов"
+[Classifier] Text runs: "чел.часов"
+[Classifier] el-40 <div> → text { text: "чел.часов", reason: 'text tag without visual background' }
+[Classifier] el-32 <div> → roundRect { text: "(no text)", reason: 'background + border-radius: 16px' }
+  → roundRect details: position=(7.21", 2.07", 2.39", 3.91"), borderRadius=16px, bg=rgb(255, 255, 255)
+[Classifier] Merged textnode children + inline elements of <div> into text: "Шаг 4. Финансы"
+[Classifier] Text runs: "Шаг 4. Финансы" [B]
+[Classifier] el-45 <div> → text { text: "Шаг 4. Финансы", reason: 'text tag without visual background' }
+[Classifier] 🖼️ Processing SVG element el-47 as image (PNG screenshot)
+[Classifier] el-46 <div> → ellipse { text: "(no text)", reason: 'border-radius: 50% + equal dimensions' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "Экономический эффект за 2 полугодие"
+[Classifier] Text runs: "Экономический эффект за 2 полугодие"
+[Classifier] el-49 <div> → text { text: "Экономический эффектза 2 полугодие", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "8 040"
+[Classifier] Text runs: "8 040"
+[Classifier] el-51 <div> → text { text: "8 040", reason: 'text tag without visual background' }
+[Classifier] Merged textnode children + inline elements of <div> into text: "тыс. рублей"
+[Classifier] Text runs: "тыс. рублей"
+[Classifier] el-52 <div> → text { text: "тыс. рублей", reason: 'text tag without visual background' }
+[Classifier] el-44 <div> → roundRect { text: "(no text)", reason: 'background + border-radius: 16px' }
+  → roundRect details: position=(10.32", 2.07", 2.39", 3.91"), borderRadius=16px, bg=rgb(240, 247, 255)
+[Classifier] el-7 <div> → rect { text: "(no text)", reason: 'default rectangle' }
+[Classifier] 🖼️ Processing SVG element el-54 as image (PNG screenshot)
+[Classifier] Merged textnode children + inline elements of <span> into text: "Расчет ставки:8 040 000 руб. / 5 184 час. ≈ 1 551 руб/час(Расчетный эффект для достижения годового KPI)."
+[Classifier] Text runs: "Расчет ставки:" + "8 040 000 руб. / 5 184 час. ≈ 1 551 руб/час" [B] + "(Расчетный эффект для достижения годового KPI)."
+[Classifier] el-56 <span> → text { text: "Расчет ставки:(Расчетный эффект для дост", reason: 'text tag without visual background' }
+[Classifier] el-53 <div> → rect { text: "(no text)", reason: 'default rectangle' }
+[Pipeline] Step 3: Semantic layout analysis
+
+[Sieve] 🕵️‍♂️ Starting Semantic Layout Analysis...
+[Sieve] ⭐ GRID: 4 items (90%)
+[Sieve] 🏗️ Normalized Grid: Aligned 4 columns to Top Y=2.07", Height=3.91"
+[Sieve] ✅ Complete: 6 groups, 1 patterns
+[Sieve] 🧩 Applied: grid
+[Pipeline] Step 4: Converting styles
+[StyleConverter] Set color for el-2: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-3: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-4: rgb(51, 51, 51) → 333333
+[StyleConverter] Set color for el-5: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-6: rgb(15, 81, 50) → 0F5132
+[StyleConverter] Set color for el-7: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-8: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-9: rgb(136, 136, 136) → 888888
+[StyleConverter] Set color for el-10: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-11: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-13: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-14: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-15: rgb(51, 51, 51) → 333333
+[StyleConverter] Set color for el-16: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-17: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-18: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-19: rgb(85, 85, 85) → 555555
+[StyleConverter] Set color for el-20: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-21: rgb(136, 136, 136) → 888888
+[StyleConverter] Set color for el-22: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-23: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-25: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-26: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-27: rgb(51, 51, 51) → 333333
+[StyleConverter] Set color for el-28: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-29: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-32: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-33: rgb(136, 136, 136) → 888888
+[StyleConverter] Set color for el-34: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-35: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-37: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-38: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-39: rgb(51, 51, 51) → 333333
+[StyleConverter] Set color for el-40: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-41: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-44: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-45: rgb(136, 136, 136) → 888888
+[StyleConverter] Set color for el-46: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-47: rgb(0, 0, 0) → 000000
+[StyleConverter] Set color for el-49: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-50: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-51: rgb(0, 87, 184) → 0057B8
+[StyleConverter] Set color for el-52: rgb(102, 102, 102) → 666666
+[StyleConverter] Set color for el-53: rgb(255, 255, 255) → FFFFFF
+[StyleConverter] Set color for el-54: rgb(255, 255, 255) → FFFFFF
+[StyleConverter] Set color for el-56: rgb(255, 255, 255) → FFFFFF
+[Pipeline] Step 5: Processing z-index and stacking
+[Pipeline] Step 6: Checking overflow
+[Pipeline] Step 7: Optimizing elements
+[Optimizer] 🔄 roundRect → ellipse (borderRadius: 0.20833333333333334")
+[Optimizer] 📊 Optimization complete: 46 → 40 elements
+[Optimizer]    Removed empty: 6
+[Optimizer]    Merged texts: 0
+[Optimizer]    Simplified: 2
+[Optimizer]    Duplicates: 0
+[Pipeline] Step 8: Generating PPTX
+[PPTXGenerator] Initialized with slide: 13.333" x 7.5"
+[PPTXGenerator] Rendering 3 root elements...
+[PPTXGenerator] 📏 Drawing bottom border: x=0.000", y=1.181", w=13.333", h=0.000", color=EEEEEE, width=2pt
+[PPTXGenerator] 📝 Using 1 textRuns: "Детализация расчета:" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-4: pos=(0.52", 0.31"), size=(5.84" x 0.33"), hasShape=false, content=["Детализация рас"...]
+[PPTXGenerator] ✅ Text rendered: el-4
+[PPTXGenerator] 📝 Using 1 textRuns: "Эффект: Контроль пар" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-5: pos=(0.52", 0.70"), size=(5.84" x 0.19"), hasShape=false, content=["Эффект: Контрол"...]
+[PPTXGenerator] ✅ Text rendered: el-5
+[PPTXGenerator] 📝 Using 1 textRuns: "Масштабирование" (14px, break=undefined)
+[PPTXGenerator] 📦 Render ellipse el-6: pos=(11.12", 0.42"), size=(1.70" x 0.35"), hasShape=true, content=["Масштабирование"...]
+[PPTXGenerator] ✅ Shape rendered: el-6
+[PPTXGenerator] ✅ Text overlaid on shape: el-6
+[PPTXGenerator] 📝 Using 2 textRuns: "× 96 " (12px, break=undefined), "подстанций" (12px, break=undefined)
+[PPTXGenerator] 📦 Render roundRect el-19: pos=(3.02", 3.60"), size=(1.01" x 0.42"), hasShape=true, content=["× 96 ", "подстанций"...]
+[PPTXGenerator] ✅ Shape rendered: el-19
+[PPTXGenerator] ✅ Text overlaid on shape: el-19
+[PPTXGenerator] 📏 Drawing top border: x=0.625", y=2.118", w=2.391", h=0.000", color=198754, width=3.75pt
+[PPTXGenerator] 📦 Saved data URL to temp file: img-0.png (1062 bytes)
+[PPTXGenerator] 🖼️ Image added: images-1772987647931/img-0.png
+[PPTXGenerator] 📝 Using 1 textRuns: "Шаг 1. Единица" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-9: pos=(1.12", 2.38"), size=(1.41" x 0.17"), hasShape=false, content=["Шаг 1. Единица"...]
+[PPTXGenerator] ✅ Text rendered: el-9
+[PPTXGenerator] 📝 Using 1 textRuns: "Трудозатраты на 1 ПС" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-13: pos=(1.04", 3.48"), size=(1.56" x 0.42"), hasShape=false, content=["Трудозатраты на"...]
+[PPTXGenerator] ✅ Text rendered: el-13
+[PPTXGenerator] 📝 Using 1 textRuns: "9" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-15: pos=(1.73", 5.06"), size=(0.19" x 0.39"), hasShape=false, content=["9"...]
+[PPTXGenerator] ✅ Text rendered: el-15
+[PPTXGenerator] 📝 Using 1 textRuns: "чел.часов" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-16: pos=(1.48", 5.55"), size=(0.68" x 0.17"), hasShape=false, content=["чел.часов"...]
+[PPTXGenerator] ✅ Text rendered: el-16
+[PPTXGenerator] 📏 Drawing top border: x=4.026", y=2.118", w=2.391", h=0.000", color=20C997, width=3.75pt
+[PPTXGenerator] 📦 Saved data URL to temp file: img-1.png (325 bytes)
+[PPTXGenerator] 🖼️ Image added: images-1772987647931/img-1.png
+[PPTXGenerator] 📝 Using 1 textRuns: "Шаг 2. Объем" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-21: pos=(4.61", 2.38"), size=(1.21" x 0.17"), hasShape=false, content=["Шаг 2. Объем"...]
+[PPTXGenerator] ✅ Text rendered: el-21
+[PPTXGenerator] 📝 Using 1 textRuns: "Экономия по всему ДО" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-25: pos=(4.42", 3.48"), size=(1.60" x 0.42"), hasShape=false, content=["Экономия по все"...]
+[PPTXGenerator] ✅ Text rendered: el-25
+[PPTXGenerator] 📝 Using 1 textRuns: "864" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-27: pos=(4.94", 5.06"), size=(0.56" x 0.39"), hasShape=false, content=["864"...]
+[PPTXGenerator] ✅ Text rendered: el-27
+[PPTXGenerator] 📝 Using 1 textRuns: "чел.часов" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-28: pos=(4.88", 5.55"), size=(0.68" x 0.17"), hasShape=false, content=["чел.часов"...]
+[PPTXGenerator] ✅ Text rendered: el-28
+[PPTXGenerator] 📏 Drawing top border: x=7.214", y=2.118", w=2.391", h=0.000", color=0DCAF0, width=3.75pt
+[PPTXGenerator] 📦 Saved data URL to temp file: img-2.png (607 bytes)
+[PPTXGenerator] 🖼️ Image added: images-1772987647931/img-2.png
+[PPTXGenerator] 📝 Using 1 textRuns: "Шаг 3. Период" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-33: pos=(7.76", 2.38"), size=(1.29" x 0.17"), hasShape=false, content=["Шаг 3. Период"...]
+[PPTXGenerator] ✅ Text rendered: el-33
+[PPTXGenerator] 📝 Using 1 textRuns: "Итого часов за 2 пол" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-37: pos=(7.89", 3.48"), size=(1.03" x 0.42"), hasShape=false, content=["Итого часов за "...]
+[PPTXGenerator] ✅ Text rendered: el-37
+[PPTXGenerator] 📝 Using 1 textRuns: "5 184" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-39: pos=(7.99", 5.06"), size=(0.83" x 0.39"), hasShape=false, content=["5 184"...]
+[PPTXGenerator] ✅ Text rendered: el-39
+[PPTXGenerator] 📝 Using 1 textRuns: "чел.часов" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-40: pos=(8.07", 5.55"), size=(0.68" x 0.17"), hasShape=false, content=["чел.часов"...]
+[PPTXGenerator] ✅ Text rendered: el-40
+[PPTXGenerator] 📏 Drawing top border: x=10.318", y=2.118", w=2.391", h=0.000", color=0057B8, width=3.75pt
+[PPTXGenerator] 📦 Saved data URL to temp file: img-3.png (1329 bytes)
+[PPTXGenerator] 🖼️ Image added: images-1772987647931/img-3.png
+[PPTXGenerator] 📝 Using 1 textRuns: "Шаг 4. Финансы" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-45: pos=(10.78", 2.38"), size=(1.46" x 0.17"), hasShape=false, content=["Шаг 4. Финансы"...]
+[PPTXGenerator] ✅ Text rendered: el-45
+[PPTXGenerator] 📝 Using 1 textRuns: "Экономический эффект" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-49: pos=(10.67", 3.48"), size=(1.68" x 0.42"), hasShape=false, content=["Экономический э"...]
+[PPTXGenerator] ✅ Text rendered: el-49
+[PPTXGenerator] 📝 Using 1 textRuns: "8 040" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-51: pos=(11.10", 5.06"), size=(0.83" x 0.39"), hasShape=false, content=["8 040"...]
+[PPTXGenerator] ✅ Text rendered: el-51
+[PPTXGenerator] 📝 Using 1 textRuns: "тыс. рублей" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-52: pos=(11.10", 5.55"), size=(0.82" x 0.17"), hasShape=false, content=["тыс. рублей"...]
+[PPTXGenerator] ✅ Text rendered: el-52
+[PPTXGenerator] 📦 Saved data URL to temp file: img-4.png (915 bytes)
+[PPTXGenerator] 🖼️ Image added: images-1772987647931/img-4.png
+[PPTXGenerator] 📝 Using 3 textRuns: "Расчет ставки:" (undefinedpx, break=undefined), "8 040 000 руб. / 5 1" (undefinedpx, break=undefined), "(Расчетный эффект дл" (undefinedpx, break=undefined)
+[PPTXGenerator] 📦 Render text el-56: pos=(0.98", 7.06"), size=(8.47" x 0.19"), hasShape=false, content=["Расчет ставки:", "8 040 000 руб. ", "(Расчетный эффе"...]
+[PPTXGenerator] ✅ Text rendered: el-56
+
+[Pipeline] 📊 Performance Metrics:
+[Pipeline]    Total time: 3512ms
+[Pipeline]    Preprocess: 1ms
+[Pipeline]    Collection: 3439ms
+[Pipeline]    Classification: 9ms
+[Pipeline]    Pattern Detection: 3ms
+[Pipeline]    Style Translation: 6ms
+[Pipeline]    Z-Index Processing: 1ms
+[Pipeline]    Overflow Check: 0ms
+[Pipeline]    Optimization: 2ms
+[Pipeline]    Generation: 47ms
+[Pipeline] 📈 Element Counts:
+[Pipeline]    Parsed: 88
+[Pipeline]    Classified: 46
+[Pipeline]    Optimized: 40
+[Pipeline] 🔧 Optimization Stats:
+[Pipeline]    Removed empty: 6
+[Pipeline]    Merged texts: 0
+[Pipeline]    Simplified shapes: 2
+[Pipeline]    Removed duplicates: 0
+[Pipeline] ⚠️ Overflow detected: 4 elements
+[API] ✅ Conversion completed in 3513ms, buffer size: 76.20KB
+[API] Encoding file to base64...
+[API] ✓ Base64 encoded: 101.61KB
+[API] Sending response...
+[API] ✅ Response sent successfully
+[PlaywrightLayoutCollector] Closing browser...
+7:34:07 PM [express] POST /api/convert 200 in 3522ms :: {"success":true,"logs":[{"level":"info","mes…
+[API] Pipeline cleanup completed
+

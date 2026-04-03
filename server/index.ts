@@ -4,6 +4,32 @@ import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 
+// 🚨 ГЛОБАЛЬНАЯ ОБРАБОТКА НЕОБРАБОТАННЫХ ОШИБОК
+// Предотвращение краша при ошибках сети/TLS
+process.on('unhandledRejection', (reason: Error | string, promise: Promise<any>) => {
+  const message = reason instanceof Error ? reason.message : String(reason);
+  
+  // Игнорируем ошибки TLS/сети - они ожидаемы и не критичны
+  if (message.includes('ECONNRESET') || message.includes('ETIMEDOUT') || message.includes('TLS') || message.includes('socket disconnected')) {
+    console.warn('[GLOBAL] ⚠️ Network error (ignored):', message.substring(0, 80));
+    return; // Не логируем stack trace для сетевых ошибок
+  }
+  
+  console.error('[GLOBAL] Unhandled Promise Rejection:', message);
+  console.error('[GLOBAL] Promise:', promise);
+});
+
+process.on('uncaughtException', (error: Error) => {
+  console.error('[GLOBAL] Uncaught Exception:', error.message);
+  console.error('[GLOBAL] Stack:', error.stack);
+  
+  // Критичные ошибки могут потребовать перезагрузки
+  if (error.message.includes('out of memory')) {
+    console.error('[GLOBAL] 🔴 OUT OF MEMORY - restarting process');
+    process.exit(1);
+  }
+});
+
 declare module 'http' {
   interface IncomingMessage {
     rawBody: unknown

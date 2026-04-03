@@ -10,6 +10,7 @@ export default function SettingsPanelExample() {
     preserveImages: true,
     optimizeShapes: true,
     mergeTextBoxes: false,
+    useBrowserLayout: true,
   });
 
   return (

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Эффект: Контроль параметров 2025</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+    body {
+        margin: 0;
+        padding: 20px;
+        background-color: #eef2f6;
+        font-family: 'Roboto', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    .slide {
+        width: 1280px;
+        height: 720px;
+        background-color: #fff;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+        background: #0057b8;
+        color: white;
+        padding: 25px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 4px solid #00a3e0; /* Accent line */
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    .header .subtitle {
+        font-size: 14px;
+        opacity: 0.8;
+        text-align: right;
+    }
+
+    /* Content Layout */
+    .content {
+        display: flex;
+        flex: 1;
+        padding: 20px 40px;
+        gap: 30px;
+    }
+
+    /* Left Side: Context */
+    .context-column {
+        flex: 0.35;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        border-right: 1px solid #eee;
+        padding-right: 20px;
+    }
+
+    .info-card {
+        background: #f8f9fa;
+        border-left: 4px solid #ccc;
+        padding: 15px;
+        border-radius: 4px;
+    }
+
+    .info-card.problem { border-left-color: #e04e39; }
+    .info-card.solution { border-left-color: #28a745; }
+
+    .card-title { font-weight: 700; font-size: 14px; margin-bottom: 8px; color: #333; }
+    .card-text { font-size: 13px; line-height: 1.4; color: #555; }
+
+    .normative-base {
+        font-size: 12px;
+        color: #777;
+        background: #fff;
+        padding: 10px;
+        border: 1px dashed #ccc;
+        border-radius: 4px;
+    }
+
+    /* Right Side: Calculation Visualization */
+    .calc-column {
+        flex: 0.65;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .section-title {
+        font-size: 18px;
+        color: #0057b8;
+        font-weight: 700;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+    }
+
+    /* Calculation Flow */
+    .calc-flow {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .period-block {
+        display: flex;
+        align-items: center;
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        position: relative;
+    }
+
+    .period-label {
+        width: 120px;
+        font-weight: 700;
+        color: #0057b8;
+        font-size: 14px;
+        text-align: center;
+        border-right: 2px solid #eee;
+        padding-right: 15px;
+        margin-right: 15px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .period-sub { font-size: 10px; color: #888; font-weight: 400; margin-top: 4px; }
+
+    .metrics-container {
+        display: flex;
+        flex: 1;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .metric-step {
+        text-align: center;
+        position: relative;
+    }
+
+    .metric-val { font-size: 16px; font-weight: 700; color: #333; }
+    .metric-name { font-size: 10px; color: #777; text-transform: uppercase; margin-top: 4px; }
+
+    .operator { font-size: 18px; color: #ccc; font-weight: 300; }
+
+    .result-money {
+        background: #e6fffa;
+        padding: 8px 15px;
+        border-radius: 6px;
+        color: #276749;
+        font-weight: 700;
+        border: 1px solid #b7eb8f;
+        min-width: 100px;
+        text-align: right;
+    }
+
+    /* Total Block */
+    .total-block {
+        margin-top: 20px;
+        background: linear-gradient(135deg, #0057b8 0%, #003d82 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .total-title {
+        font-size: 16px;
+        font-weight: 300;
+    }
+
+    .total-numbers {
+        text-align: right;
+    }
+
+    .total-main {
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .total-sub {
+        font-size: 12px;
+        opacity: 0.8;
+        margin-top: 5px;
+    }
+
+    /* Badge */
+    .badge {
+        display: inline-block;
+        padding: 2px 6px;
+        font-size: 10px;
+        border-radius: 3px;
+        margin-bottom: 5px;
+    }
+    .badge-zhagrino { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    .badge-all { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+</style>
+</head>
+<body>
+
+<div class="slide">
+    <div class="header">
+        <div>
+            <h1>Эффект: Контроль аналоговых и дискретных параметров</h1>
+            <div style="font-size: 14px; margin-top: 5px; opacity: 0.9;">Автоматизация сбора данных и исключение ручного обхода</div>
+        </div>
+        <div class="subtitle">
+            Проект: СДУЭ (СК-11)<br>
+            ДО: ООО «Газпромнефть-Хантос»
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- Left Column: Context -->
+        <div class="context-column">
+            <div class="info-card problem">
+                <div class="card-title">ПРОБЛЕМА (As Is)</div>
+                <div class="card-text">
+                    • Ручной обход оборудования на ПС.<br>
+                    • Запись показаний в бумажные журналы.<br>
+                    • Ручное сравнение с уставками.<br>
+                    • Передача данных голосом.<br>
+                    <strong>Трудозатраты: 9 чел.час / мес. на 1 ПС</strong>
+                </div>
+            </div>
+
+            <div style="text-align: center; color: #ccc;">▼</div>
+
+            <div class="info-card solution">
+                <div class="card-title">РЕШЕНИЕ (To Be)</div>
+                <div class="card-text">
+                    • Автоматический сбор (СК-11).<br>
+                    • Отображение на мнемосхемах.<br>
+                    • Авто-сигнализация отклонений.<br>
+                    • Готовые тренды и отчеты.<br>
+                    <strong>Трудозатраты: ~0 чел.час (фоновый режим)</strong>
+                </div>
+            </div>
+
+            <div class="normative-base">
+                <strong>Параметры контроля:</strong><br>
+                Аналоговые: I (ток), U (напряжение), P, Q.<br>
+                Дискретные: Положение КА, сигналы РЗА, аварийная сигнализация.
+            </div>
+        </div>
+
+        <!-- Right Column: Calculation Logic -->
+        <div class="calc-column">
+            <div class="section-title">Логика формирования эффекта в 2025 году</div>
+
+            <div class="calc-flow">
+
+                <!-- Period 1 -->
+                <div class="period-block">
+                    <div class="period-label">
+                        1 полугодие
+                        <div class="period-sub">Январь - Июнь</div>
+                    </div>
+                    <div class="metrics-container">
+                        <div class="metric-step" style="flex: 1.5; text-align: left;">
+                            <span class="badge badge-zhagrino">Только м.р. Жагрино</span>
+                            <div class="metric-val">10 ПС</div>
+                            <div class="metric-name">Объем внедрения</div>
+                        </div>
+                        <div class="operator">×</div>
+                        <div class="metric-step">
+                            <div class="metric-val">54 ч.</div>
+                            <div class="metric-name">Экономия (9ч * 6мес)</div>
+                        </div>
+                        <div class="operator">=</div>
+                        <div class="metric-step">
+                            <div class="metric-val">540</div>
+                            <div class="metric-name">Часов ТРЗ</div>
+                        </div>
+                        <div class="operator">→</div>
+                        <div class="result-money">
+                            1 870 тыс.₽
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Period 2 -->
+                <div class="period-block">
+                    <div class="period-label">
+                        2 полугодие
+                        <div class="period-sub">Июль - Декабрь</div>
+                    </div>
+                    <div class="metrics-container">
+                        <div class="metric-step" style="flex: 1.5; text-align: left;">
+                            <span class="badge badge-all">Тираж на все м.р.</span>
+                            <div class="metric-val">96 ПС</div>
+                            <div class="metric-name">Объем внедрения</div>
+                        </div>
+                        <div class="operator">×</div>
+                        <div class="metric-step">
+                            <div class="metric-val">54 ч.</div>
+                            <div class="metric-name">Экономия (9ч * 6мес)</div>
+                        </div>
+                        <div class="operator">=</div>
+                        <div class="metric-step">
+                            <div class="metric-val">5 184</div>
+                            <div class="metric-name">Часов ТРЗ</div>
+                        </div>
+                        <div class="operator">→</div>
+                        <div class="result-money">
+                            7 105 тыс.₽*
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Total Result -->
+            <div class="total-block">
+                <div class="total-title">
+                    ИТОГО ЭФФЕКТ ЗА 2025 ГОД<br>
+                    <span style="font-size: 12px; opacity: 0.7;">(Сумма 1 и 2 полугодия)</span>
+                </div>
+                <div class="total-numbers">
+                    <div class="total-main">8 975 тыс. руб</div>
+                    <div class="total-sub">Суммарная экономия ТРЗ: 5 724 чел.час</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 15px; font-size: 11px; color: #999; text-align: right;">
+                * Расчетная величина для 2 полугодия (Общий эффект минус подтвержденный факт по Жагрино)
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,506 +1,772 @@
 import PptxGenJS from "pptxgenjs";
-import type { PPTXElement, ConversionOptions } from "@shared/conversion-types";
+import { writeFileSync, mkdirSync, existsSync, unlinkSync, rmdirSync } from "fs";
+import { join } from "path";
+import { tmpdir } from "os";
+import { setTimeout as setTimeoutPromise } from "timers/promises";
+import type { 
+  PPTXElement, 
+  ConversionOptions, 
+  TextRun, 
+  PPTXStyles 
+} from "@shared/conversion-types";
+
+const IMAGE_DOWNLOAD_TIMEOUT_MS = 5000;
+const IMAGE_MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
 export class PPTXGenerator {
-  private pptx: any;
+  private pptx: PptxGenJS;
   private options: ConversionOptions;
+  private tempImageDir: string;
+  private imageCounter: number = 0;
+  private downloadedImages: Map<string, string> = new Map();
 
   constructor(options: ConversionOptions) {
-    // Handle both ESM and CommonJS exports
+    // Инициализация библиотеки (поддержка ESM/CommonJS)
     const PptxConstructor = (PptxGenJS as any).default || PptxGenJS;
     this.pptx = new PptxConstructor();
     this.options = options;
     
-    // Set slide dimensions (wide screen 16:9 - 33.87 cm x 19.05 cm = 13.333" x 7.5")
-    this.pptx.layout = "LAYOUT_WIDE";
+    // Create temp directory for images
+    this.tempImageDir = join(tmpdir(), `pptx-images-${Date.now()}`);
+    try {
+      mkdirSync(this.tempImageDir, { recursive: true });
+    } catch (e) {
+      console.warn(`[PPTXGenerator] ⚠️ Could not create temp image dir:`, e);
+    }
+    
+    // Настройка макета слайда
+    const slideWidth = options.slideWidth || 13.333;
+    const slideHeight = options.slideHeight || 7.5;
+    
+    this.pptx.layout = "LAYOUT_WIDE"; // Сброс дефолта
     this.pptx.defineLayout({
       name: "CUSTOM",
-      width: options.slideWidth || 13.333,
-      height: options.slideHeight || 7.5,
+      width: slideWidth,
+      height: slideHeight,
     });
     this.pptx.layout = "CUSTOM";
+    
+    console.log(`[PPTXGenerator] Initialized with slide: ${slideWidth}" x ${slideHeight}"`);
   }
 
-  generate(elements: PPTXElement[]): any {
+  /**
+   * Main entry point
+   */
+  async generate(elements: PPTXElement[]): Promise<void> {
     const slide = this.pptx.addSlide();
     
-    console.log(`[PPTXGenerator] Adding ${elements.length} elements to slide`);
-    
-    // Add elements to slide
-    this.addElementsToSlide(slide, elements);
-    
-    return this.pptx;
+    console.log(`[PPTXGenerator] Rendering ${elements.length} root elements...`);
+    await this.renderElementsRecursively(slide, elements);
   }
 
-  private addElementsToSlide(slide: any, elements: PPTXElement[]): void {
-    for (const element of elements) {
-      // Skip elements marked for skipping
-      if (element.type === "skip") {
-        // Still process children, as they might be valid elements
-        if (element.children && element.children.length > 0) {
-          this.addElementsToSlide(slide, element.children);
-        }
+  private validateElement(el: PPTXElement): boolean {
+    const MIN_SIZE = 0.01;
+    const MAX_X = 20;
+    const MAX_Y = 15;
+    
+    if (el.position.width < MIN_SIZE || el.position.height < MIN_SIZE) {
+      console.warn(`[PPTXGenerator] ⚠️ Skipping ${el.id}: invalid size (${el.position.width.toFixed(3)}" x ${el.position.height.toFixed(3)}")`);
+      return false;
+    }
+    
+    if (el.position.x < 0 || el.position.y < 0) {
+      console.warn(`[PPTXGenerator] ⚠️ Skipping ${el.id}: negative position (${el.position.x.toFixed(3)}", ${el.position.y.toFixed(3)}")`);
+      return false;
+    }
+    
+    if (el.position.x > MAX_X || el.position.y > MAX_Y) {
+      console.warn(`[PPTXGenerator] ⚠️ Skipping ${el.id}: position outside slide (${el.position.x.toFixed(3)}", ${el.position.y.toFixed(3)}")`);
+      return false;
+    }
+    
+    return true;
+  }
+
+  /**
+   * Recursive rendering loop
+   */
+  private async renderElementsRecursively(slide: PptxGenJS.Slide, elements: PPTXElement[]): Promise<void> {
+    for (const el of elements) {
+      if (el.type === 'skip') continue;
+
+      if (!this.validateElement(el)) continue;
+
+      if (el.type === 'table' && el.tableData) {
+        this.renderTable(slide, el);
         continue;
       }
-      
-      this.addElement(slide, element);
-      
-      // Recursively add children
-      if (element.children && element.children.length > 0) {
-        this.addElementsToSlide(slide, element.children);
+
+      if (el.type === 'image' && el.src) {
+        await this.renderImage(slide, el);
+        continue;
+      }
+
+      if (['rect', 'roundRect', 'ellipse', 'triangle', 'line', 'text'].includes(el.type)) {
+        this.renderCompositeShape(slide, el);
+      }
+
+      if (el.children && el.children.length > 0 && !el.isComposite) {
+        await this.renderElementsRecursively(slide, el.children);
       }
     }
   }
 
-  private addElement(slide: any, element: PPTXElement): void {
-    const { type, position, styles, text } = element;
+  private async downloadImage(url: string): Promise<string | null> {
+    if (this.downloadedImages.has(url)) {
+      return this.downloadedImages.get(url)!;
+    }
 
-    // Prepare common properties
-    const commonProps: any = {
-      x: position.x,
-      y: position.y,
-      w: position.width,
-      h: position.height,
-      styles: styles, // Pass styles for borderRadius and other properties
-    };
+    console.log(`[PPTXGenerator] 📥 Downloading external image: ${url.substring(0, 60)}...`);
 
-    // Add fill color or gradient
-    if (styles.fill) {
-      // Check if fill is a gradient object
-      if (typeof styles.fill === 'object' && styles.fill.type === 'gradient') {
-        // PptxGenJS gradient support
-        try {
-          commonProps.fill = {
-            type: 'solid',
-            color: styles.fill.colors && styles.fill.colors.length > 0 
-              ? styles.fill.colors[0].color 
-              : '667EEA', // Fallback to first color or default
-          };
-          console.log(`[PPTXGenerator] Using gradient first color: #${commonProps.fill.color}`);
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), IMAGE_DOWNLOAD_TIMEOUT_MS);
+
+      const response = await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'SlideShot/3.0',
+          'Accept': 'image/*'
+        }
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        console.warn(`[PPTXGenerator] ⚠️ Image download failed: HTTP ${response.status}`);
+        return null;
+      }
+
+      const contentLength = response.headers.get('content-length');
+      if (contentLength && parseInt(contentLength) > IMAGE_MAX_SIZE_BYTES) {
+        console.warn(`[PPTXGenerator] ⚠️ Image too large: ${contentLength} bytes`);
+        return null;
+      }
+
+      const contentType = response.headers.get('content-type') || 'image/png';
+      const format = contentType.split('/')[1]?.split(';')[0] || 'png';
+      
+      const buffer = Buffer.from(await response.arrayBuffer());
+      
+      const fileName = `downloaded-${this.imageCounter++}.${format}`;
+      const filePath = join(this.tempImageDir, fileName);
+      writeFileSync(filePath, buffer);
+      
+      this.downloadedImages.set(url, filePath);
+      console.log(`[PPTXGenerator] ✅ Downloaded image saved: ${fileName} (${buffer.length} bytes)`);
+      
+      return filePath;
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.warn(`[PPTXGenerator] ⚠️ Failed to download image: ${errorMessage}`);
+      return null;
+    }
+  }
+
+  /**
+   * ★ STAGE 9: Render image element.
+   * Inserts an image from URL or Base64 into the slide.
+   */
+  private async renderImage(slide: PptxGenJS.Slide, el: PPTXElement): Promise<void> {
+    if (!el.src) return;
+
+    let imagePath: string | null = null;
+
+    if (typeof el.src === 'string' && el.src.startsWith('data:image/')) {
+      try {
+        const matches = el.src.match(/^data:image\/(\w+);base64,(.+)$/);
+        if (matches) {
+          const format = matches[1];
+          const base64Data = matches[2];
+          const buffer = Buffer.from(base64Data, 'base64');
           
-          // TODO: Full gradient support in PptxGenJS requires more complex setup
-          // For now, use first color as solid fill
-        } catch (error) {
-          console.warn(`[PPTXGenerator] Gradient conversion failed, using first color:`, error);
-          commonProps.fill = { 
-            color: styles.fill.colors && styles.fill.colors.length > 0 
-              ? styles.fill.colors[0].color 
-              : '667EEA' 
-          };
+          const fileName = `img-${this.imageCounter++}.${format}`;
+          imagePath = join(this.tempImageDir, fileName);
+          writeFileSync(imagePath, buffer);
+          
+          console.log(`[PPTXGenerator] 📦 Saved data URL to temp file: ${fileName} (${buffer.length} bytes)`);
         }
-      } else {
-        // Regular color fill
-        commonProps.fill = { color: styles.fill };
-      }
-      
-      if (styles.fillOpacity !== undefined) {
-        if (!commonProps.fill.transparency) {
-          commonProps.fill.transparency = Math.round((1 - styles.fillOpacity) * 100);
-        }
-      }
-    } else if (type === 'roundRect' || type === 'rect') {
-      // DON'T add fallback fill - only use explicit fills from styles
-      // This prevents gray backgrounds on elements that should be transparent
-      // Fallback fill was causing issues with metric blocks and other elements
-    }
-
-    // Add border
-    if (styles.line) {
-      commonProps.line = {
-        color: styles.line.color,
-        pt: styles.line.width,
-        dashType: styles.line.dashType,
-      };
-    }
-
-    // Add single-sided borders as separate lines
-    if (styles.singleSidedBorders && styles.singleSidedBorders.length > 0) {
-      console.log(`[PPTXGenerator] Adding ${styles.singleSidedBorders.length} single-sided border(s)`);
-      for (const border of styles.singleSidedBorders) {
-        this.addSingleSidedBorder(slide, position, border);
-      }
-    }
-
-    // Log what we're adding with detailed style information
-    const textInfo = text ? `with text: "${text.substring(0, 30)}${text.length > 30 ? '...' : ''}"` : "no text";
-    const fillInfo = styles.fill ? `fill=${styles.fill}` : 'no fill';
-    const lineInfo = styles.line ? `line=${styles.line.color}` : 'no line';
-    
-    console.log(`[PPTXGenerator] Adding ${type} at (${position.x.toFixed(2)}, ${position.y.toFixed(2)}) ${position.width.toFixed(2)}x${position.height.toFixed(2)} ${textInfo}`);
-    console.log(`  → Styles: ${fillInfo}, ${lineInfo}`);
-    
-    // Warning for elements outside slide bounds
-    const slideWidth = this.options.slideWidth || 13.333;
-    const slideHeight = this.options.slideHeight || 7.5;
-    
-    if (position.x < 0 || position.y < 0 || 
-        position.x + position.width > slideWidth || 
-        position.y + position.height > slideHeight) {
-      console.warn(`  → ⚠️ Element outside slide bounds! Slide is ${slideWidth}" x ${slideHeight}"`);
-    }
-    
-    // Warning for huge elements
-    if (position.width > slideWidth * 1.5 || position.height > slideHeight * 1.5) {
-      console.warn(`  → ⚠️ HUGE element! Might be a decorative wrapper.`);
-    }
-
-    // Check if shape has text content - this is a problem!
-    if (text && text.trim().length > 0 && type !== "text") {
-      console.warn(`⚠️  [PPTXGenerator] Shape type "${type}" has text "${text}" - TEXT WILL BE LOST!`);
-      console.warn(`    Solution: Add text as separate textbox on top of shape`);
-    }
-
-    switch (type) {
-      case "skip":
-        // Skip rendering for decorative containers
-        console.log(`[PPTXGenerator] Skipping element ${element.id} (decorative container)`);
+      } catch (convError) {
+        console.error(`[PPTXGenerator] ⚠️ Failed to process data URL:`, convError);
+        this.renderImagePlaceholder(slide, el);
         return;
-      
-      case "text":
-        this.addTextBox(slide, element, commonProps);
-        break;
-      
-      case "table":
-        this.addTable(slide, element, commonProps);
-        break;
-      
-      case "rect":
-        this.addRectangle(slide, commonProps);
-        // If rect has text, add it as a textbox on top
-        if (text && text.trim().length > 0) {
-          this.addTextOverShape(slide, element, commonProps);
-        }
-        break;
-      
-      case "roundRect":
-        this.addRoundedRectangle(slide, commonProps);
-        // If roundRect has text, add it as a textbox on top
-        if (text && text.trim().length > 0) {
-          this.addTextOverShape(slide, element, commonProps);
-        }
-        break;
-      
-      case "ellipse":
-        this.addEllipse(slide, commonProps);
-        // If ellipse has text, add it as a textbox on top
-        if (text && text.trim().length > 0) {
-          this.addTextOverShape(slide, element, commonProps);
-        }
-        break;
-      
-      case "triangle":
-        this.addTriangle(slide, commonProps);
-        break;
-      
-      case "line":
-        this.addLine(slide, commonProps);
-        break;
-    }
-  }
-
-  private addTextBox(slide: any, element: PPTXElement, props: any): void {
-    const { text, styles } = element;
-    
-    if (!text) return;
-
-    const textProps: any = {
-      ...props,
-      text: text,
-      fontSize: styles.fontSize || 14,
-      color: styles.color || "000000",
-      align: styles.align || "left",
-      valign: styles.valign || "top",
-    };
-
-    if (styles.fontFace) {
-      textProps.fontFace = styles.fontFace;
+      }
+    } else if (typeof el.src === 'string' && (el.src.startsWith('http://') || el.src.startsWith('https://'))) {
+      imagePath = await this.downloadImage(el.src);
+      if (!imagePath) {
+        console.warn(`[PPTXGenerator] ⚠️ Using placeholder for failed image: ${el.src.substring(0, 50)}...`);
+        this.renderImagePlaceholder(slide, el);
+        return;
+      }
+    } else {
+      imagePath = el.src;
     }
 
-    if (styles.bold) {
-      textProps.bold = true;
-    }
-
-    if (styles.italic) {
-      textProps.italic = true;
-    }
-
-    if (styles.underline) {
-      textProps.underline = true;
-    }
-
-    slide.addText(text, textProps);
-  }
-
-  private addRectangle(slide: any, props: any): void {
-    slide.addShape(this.pptx.ShapeType.rect, props);
-  }
-
-  private addRoundedRectangle(slide: any, props: any): void {
-    // Add border radius if specified (in inches)
-    if (props.styles?.borderRadius) {
-      props.rectRadius = props.styles.borderRadius;
-    }
-    slide.addShape(this.pptx.ShapeType.roundRect, props);
-  }
-
-  private addEllipse(slide: any, props: any): void {
-    slide.addShape(this.pptx.ShapeType.ellipse, props);
-  }
-
-  private addTriangle(slide: any, props: any): void {
-    slide.addShape(this.pptx.ShapeType.triangle, props);
-  }
-
-  private addLine(slide: any, props: any): void {
-    const lineProps: any = {
-      x: props.x,
-      y: props.y,
-      w: props.w,
-      h: 0,
-    };
-
-    if (props.line) {
-      lineProps.line = props.line;
-    }
-
-    slide.addShape(this.pptx.ShapeType.line, lineProps);
-  }
-
-  private addTextOverShape(slide: any, element: PPTXElement, props: any): void {
-    const { text, styles } = element;
-    
-    if (!text) return;
-
-    console.log(`[PPTXGenerator] Adding text overlay: "${text}"`);
-
-    const textProps: any = {
-      x: props.x,
-      y: props.y,
-      w: props.w,
-      h: props.h,
-      text: text,
-      fontSize: styles.fontSize || 14,
-      color: styles.color || "FFFFFF",
-      align: styles.align || "center",
-      valign: styles.valign || "middle",
-      bold: styles.bold || false,
-      // Don't set fill - let shape background show through
-    };
-
-    if (styles.fontFace) {
-      textProps.fontFace = styles.fontFace;
-    }
-
-    slide.addText(text, textProps);
-  }
-
-  private addTable(slide: any, element: PPTXElement, props: any): void {
-    if (!element.tableData) {
-      console.warn(`[PPTXGenerator] Table element ${element.id} has no tableData!`);
+    if (!imagePath) {
+      this.renderImagePlaceholder(slide, el);
       return;
     }
 
-    const { tableData } = element;
-    const { rows, numCols } = tableData;
-
-    // Convert TableData to PptxGenJS format
-    // PptxGenJS expects: rows[row][col] where each cell is { text: string, options: {...} }
-    const pptxRows: any[][] = [];
-
-    for (const row of rows) {
-      const pptxRow: any[] = [];
-      for (const cell of row.cells) {
-        const cellOptions: any = {};
-
-        // Text content
-        const cellText = cell.text || "";
-
-        // Cell fill color
-        if (cell.styles.fill) {
-          cellOptions.fill = { color: cell.styles.fill };
-        }
-
-        // Text color
-        if (cell.styles.color) {
-          cellOptions.color = cell.styles.color;
-        } else {
-          cellOptions.color = "000000"; // Default black
-        }
-
-        // Font properties
-        if (cell.styles.fontSize) {
-          cellOptions.fontSize = cell.styles.fontSize;
-        }
-        if (cell.styles.fontFace) {
-          cellOptions.fontFace = cell.styles.fontFace;
-        }
-        if (cell.styles.bold) {
-          cellOptions.bold = true;
-        }
-        if (cell.styles.italic) {
-          cellOptions.italic = true;
-        }
-
-        // Alignment
-        if (cell.styles.align) {
-          cellOptions.align = cell.styles.align;
-        } else {
-          cellOptions.align = "left";
-        }
-
-        // Vertical alignment
-        cellOptions.valign = "middle";
-
-        // Border
-        if (cell.styles.line) {
-          cellOptions.border = {
-            type: "solid",
-            color: cell.styles.line.color || "000000",
-            pt: cell.styles.line.width || 1,
-          };
-        } else {
-          // Default border
-          cellOptions.border = {
-            type: "solid",
-            color: "EEF2F6",
-            pt: 1,
-          };
-        }
-
-        // Header row styling (darker background, bold text)
-        if (cell.isHeader) {
-          if (!cellOptions.fill) {
-            cellOptions.fill = { color: "6C757D" }; // Default header background
-          }
-          if (!cellOptions.color) {
-            cellOptions.color = "FFFFFF"; // White text for dark headers
-          }
-          cellOptions.bold = true;
-        }
-
-        // Create cell object for PptxGenJS
-        pptxRow.push({
-          text: cellText,
-          options: cellOptions,
-        });
-      }
-
-      // Ensure row has correct number of columns
-      while (pptxRow.length < numCols) {
-        pptxRow.push({
-          text: "",
-          options: {
-            border: { type: "solid", color: "EEF2F6", pt: 1 },
-          },
-        });
-      }
-
-      pptxRows.push(pptxRow);
-    }
-
-    // Table options
-    const tableOptions: any = {
-      x: props.x,
-      y: props.y,
-      w: props.w,
-      h: props.h,
-      colW: props.w / numCols, // Equal column widths
-      border: { type: "solid", color: "EEF2F6", pt: 1 },
+    const opts: any = {
+      path: imagePath,
+      x: el.position.x,
+      y: el.position.y,
+      w: el.position.width,
+      h: el.position.height,
     };
-
-    console.log(`[PPTXGenerator] Adding table: ${rows.length} rows x ${numCols} columns at (${props.x.toFixed(2)}, ${props.y.toFixed(2)})`);
 
     try {
-      slide.addTable(pptxRows, tableOptions);
-      console.log(`[PPTXGenerator] Table added successfully`);
-    } catch (error) {
-      console.error(`[PPTXGenerator] Error adding table:`, error);
-      // Fallback: add as text boxes
-      this.addTableAsTextboxes(slide, pptxRows, tableOptions);
+      slide.addImage(opts);
+      console.log(`[PPTXGenerator] 🖼️ Image added: ${imagePath.substring(imagePath.length - 30)}`);
+    } catch (e) {
+      console.error(`[PPTXGenerator] ⚠️ Failed to render image: ${el.src?.substring(0, 50)}`, e);
+      this.renderImagePlaceholder(slide, el);
     }
   }
 
-  private addTableAsTextboxes(slide: any, rows: any[][], options: any): void {
-    // Fallback method if addTable fails
-    console.warn(`[PPTXGenerator] Falling back to text boxes for table`);
-    const numCols = rows[0]?.length || 0;
-    const colWidth = options.w / numCols;
-    const rowHeight = options.h / rows.length;
+  private renderImagePlaceholder(slide: PptxGenJS.Slide, el: PPTXElement): void {
+    slide.addShape(this.pptx.ShapeType.rect, {
+      x: el.position.x,
+      y: el.position.y,
+      w: el.position.width,
+      h: el.position.height,
+      fill: { color: "EEEEEE" },
+      line: { color: "CCCCCC", width: 1 }
+    });
+    slide.addText("Image", {
+      x: el.position.x,
+      y: el.position.y,
+      w: el.position.width,
+      h: el.position.height,
+      align: "center",
+      valign: "middle",
+      fontSize: 10,
+      color: "999999"
+    });
+  }
 
-    for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
-      const row = rows[rowIndex];
-      for (let colIndex = 0; colIndex < row.length; colIndex++) {
-        const cell = row[colIndex];
-        const cellOptions = cell.options || {};
+  /**
+   * The Heart of Stage 4: Renders a shape, potentially with text inside it.
+   * Maps CSS styles to PPTX properties accurately.
+   */
+  private renderCompositeShape(slide: PptxGenJS.Slide, el: PPTXElement) {
+    const opts: any = {
+      x: el.position.x,
+      y: el.position.y,
+      w: el.position.width,
+      h: el.position.height,
+    };
 
-        slide.addText(cell.text || "", {
-          x: options.x + colIndex * colWidth,
-          y: options.y + rowIndex * rowHeight,
-          w: colWidth,
-          h: rowHeight,
-          fontSize: cellOptions.fontSize || 10,
-          color: cellOptions.color || "000000",
-          align: cellOptions.align || "left",
-          valign: "middle",
-          bold: cellOptions.bold || false,
-          fill: cellOptions.fill || { color: "FFFFFF" },
-        });
+    // --- 1. Appearance (Fill & Border) ---
+    const fill = this.getFill(el.styles);
+    if (fill) {
+      opts.fill = fill;
+    }
+
+    const line = this.getLine(el.styles);
+    if (line) opts.line = line;
+
+    if (el.styles.shadow) {
+      opts.shadow = {
+        type: el.styles.shadow.type,
+        color: el.styles.shadow.color,
+        blur: el.styles.shadow.blur,
+        offset: { x: el.styles.shadow.offset.x * 72, y: el.styles.shadow.offset.y * 72 },
+        opacity: el.styles.shadow.opacity
+      };
+    }
+
+    // --- 2. Shape Geometry ---
+    if (el.type !== 'text') {
+      opts.shape = this.mapShapeType(el.type);
+      
+      if (el.type === 'roundRect' && el.styles.borderRadius) {
+        opts.rectRadius = Math.min(1, el.styles.borderRadius / (Math.min(el.position.width, el.position.height) / 2)) * 0.5;
       }
     }
+
+    // --- 3. Content (Text or List) ---
+    
+    // ★ A) LISTS (Stage 6)
+    if (el.isListContainer && el.listItems && el.listItems.length > 0) {
+      
+      // Setup padding for list
+      if (el.styles.padding) {
+        opts.inset = {
+          pt: {
+            t: el.styles.padding.top * 72,
+            r: el.styles.padding.right * 72,
+            b: el.styles.padding.bottom * 72,
+            l: el.styles.padding.left * 72
+          }
+        };
+      } else {
+        opts.inset = 5;
+      }
+      
+      opts.align = el.styles.align || 'left';
+      opts.valign = el.styles.valign || 'top';
+      opts.wrap = true;
+
+      // Map ListItemData to PptxGenJS TextProps
+      const listContent = el.listItems.map(item => ({
+        text: item.text,
+        options: {
+          bullet: item.bullet ? { type: 'bullet' as const, characterCode: '2022' } : true, // 2022 = standard bullet
+          fontSize: item.fontSize || el.styles.fontSize || 12,
+          fontFace: item.fontFace || el.styles.fontFace || "Arial",
+          color: (item.color || el.styles.color || "000000").replace('#', ''),
+          bold: item.bold ?? el.styles.bold,
+          italic: item.italic ?? el.styles.italic,
+          breakLine: true, // Each list item on new line
+          indentLevel: item.level || 0
+        }
+      }));
+
+      slide.addText(listContent, opts);
+      return; // Exit after rendering list
+    }
+
+    // ★ B) REGULAR TEXT (Stage 4-5)
+    const hasText = (el.textRuns && el.textRuns.length > 0) || (el.text && el.text.trim().length > 0);
+
+    if (hasText) {
+      // Mapping padding (inset)
+      if (el.styles.padding) {
+        opts.inset = {
+          pt: {
+            t: el.styles.padding.top * 72,
+            r: el.styles.padding.right * 72,
+            b: el.styles.padding.bottom * 72,
+            l: el.styles.padding.left * 72
+          }
+        };
+      } else {
+        opts.inset = 5; // Default 5pt
+      }
+
+      // Alignment
+      opts.align = el.styles.align || 'left';
+      opts.valign = el.styles.valign || 'top';
+      
+      // Word Wrap - disable for short text without spaces (prevents vertical line breaking of numbers like "25")
+      const isShortText = el.text && el.text.trim().length < 20 && !el.text.includes(' ');
+      opts.wrap = !isShortText;
+      opts.autoFit = false;
+
+      // Prepare content using helper
+      const textContent = this.prepareTextContent(el.text, el.textRuns, el.styles);
+      
+      // Log what we're adding
+      const contentPreview = typeof textContent === 'string' 
+        ? textContent.substring(0, 50)
+        : textContent.map(r => `"${r.text.substring(0, 15)}"`).join(', ').substring(0, 60);
+      
+      console.log(`[PPTXGenerator] 📦 Render ${el.type} ${el.id}: pos=(${el.position.x.toFixed(2)}", ${el.position.y.toFixed(2)}"), size=(${el.position.width.toFixed(2)}" x ${el.position.height.toFixed(2)}"), hasShape=${!!opts.shape}, content=[${contentPreview}...]`);
+      
+      // Apply base styles for simple text
+      if (typeof textContent === 'string') {
+        opts.fontSize = el.styles.fontSize || 12;
+        opts.fontFace = el.styles.fontFace || "Arial";
+        opts.color = (el.styles.color || "000000").replace('#', '');
+        opts.bold = el.styles.bold;
+        opts.italic = el.styles.italic;
+        if (el.styles.underline) opts.underline = { style: "sng" };
+      }
+
+      // ★ CRITICAL: Handle shape with text separately
+      if (opts.shape) {
+        // First: Add the shape (without text)
+        slide.addShape(opts.shape as any, opts);
+        console.log(`[PPTXGenerator] ✅ Shape rendered: ${el.id}`);
+        
+        // Second: Add text ON TOP of the shape (overlaid)
+        // Create text options that match the shape boundaries
+        const textOpts: any = {
+          x: el.position.x,
+          y: el.position.y,
+          w: el.position.width,
+          h: el.position.height,
+          align: opts.align,
+          valign: opts.valign,
+          inset: [0.1, 0.08, 0.1, 0.08],  // [top, right, bottom, left] padding
+          wrap: true,  // Always enable word wrap for shapes
+          fontSize: opts.fontSize,
+          fontFace: opts.fontFace,
+          color: opts.color,
+          bold: opts.bold,
+          italic: opts.italic,
+          lineSpacing: 14,  // Reduce line spacing to fit text better
+        };
+        
+        slide.addText(textContent, textOpts);
+        console.log(`[PPTXGenerator] ✅ Text overlaid on shape: ${el.id}`);
+      } else {
+        // For pure text elements (no shape), use addText normally
+        slide.addText(textContent, opts);
+        console.log(`[PPTXGenerator] ✅ Text rendered: ${el.id}`);
+      }
+
+    } else {
+      // --- 4. Visual Only (No Text) ---
+      if (opts.shape) {
+        slide.addShape(opts.shape as any, opts);
+      }
+    }
+
+    // --- 5. Single Sided Borders (Overlay) ---
+    if (el.styles.singleSidedBorders) {
+      this.renderSingleSidedBorders(slide, el);
+    }
   }
 
-  private addSingleSidedBorder(slide: any, position: any, border: any): void {
-    const { side, color, width, dashType } = border;
+  /**
+   * Helper: Prepares text content (Simple or Rich) for Shapes and Table Cells
+   */
+  private prepareTextContent(
+    text: string | undefined, 
+    textRuns: TextRun[] | undefined, 
+    containerStyles: PPTXStyles
+  ): string | any[] {
     
-    let x1: number, y1: number, x2: number, y2: number;
+    // ★ STAGE 8: Rich Text with breakLine support
+    if (textRuns && textRuns.length > 0) {
+      console.log(`[PPTXGenerator] 📝 Using ${textRuns.length} textRuns:`, 
+        textRuns.map(r => `"${r.text.substring(0, 20)}" (${r.fontSize}px, break=${r.breakLine})`).join(', ')
+      );
+      
+      return textRuns.map(run => {
+        // ★ FIX: Automatic contrast detection
+        const containerBg = typeof containerStyles.fill === 'string' ? containerStyles.fill : undefined;
+        let textColor = run.color || containerStyles.color || "000000";
+        
+        // If container background is dark and text is also dark, switch text to white
+        if (containerBg && this.isDarkColor(containerBg)) {
+          if (this.isDarkColor(textColor)) {
+            console.log(`[PPTXGenerator] 🔄 Contrast Fix: Dark text on dark background, switching to white`);
+            textColor = "FFFFFF";
+          }
+        }
+
+        // Base options
+        const options: any = {
+          fontSize: run.fontSize || containerStyles.fontSize || 12,
+          fontFace: run.fontFace || containerStyles.fontFace || "Arial",
+          color: this.normalizeColor(textColor),
+          bold: run.bold ?? containerStyles.bold,
+          italic: run.italic ?? containerStyles.italic,
+        };
+
+        // Handle strikethrough
+        if (run.strike) {
+          options.strike = true;
+        }
+
+        // Handle underline
+        if (run.underline) {
+          options.underline = { style: "sng" };
+        }
+
+        // ★ STAGE 8: Handle line breaks from <br> or block element separation
+        if (run.breakLine) {
+          options.breakLine = true;
+        }
+
+        return {
+          text: run.text,
+          options: options
+        };
+      });
+    }
+
+    // 2. Simple Text
+    if (text && text.trim().length > 0) {
+      return text;
+    }
+
+    return "";
+  }
+
+  private renderTable(slide: PptxGenJS.Slide, el: PPTXElement) {
+    if (!el.tableData) return;
+
+    const { rows, numCols, colWidths } = el.tableData;
     
-    // Calculate line coordinates based on border side
-    switch (side) {
-      case "top":
-        x1 = position.x;
-        y1 = position.y;
-        x2 = position.x + position.width;
-        y2 = position.y;
-        break;
-      case "right":
-        x1 = position.x + position.width;
-        y1 = position.y;
-        x2 = position.x + position.width;
-        y2 = position.y + position.height;
-        break;
-      case "bottom":
-        x1 = position.x;
-        y1 = position.y + position.height;
-        x2 = position.x + position.width;
-        y2 = position.y + position.height;
-        break;
-      case "left":
-        x1 = position.x;
-        y1 = position.y;
-        x2 = position.x;
-        y2 = position.y + position.height;
-        break;
-      default:
-        console.warn(`[PPTXGenerator] Unknown border side: ${side}`);
-        return;
+    // --- 1. Ширины колонок (Scale to Fit) ---
+    let finalColWidths: number[] = [];
+    if (colWidths && colWidths.length > 0) {
+        for (let i = 0; i < numCols; i++) finalColWidths[i] = colWidths[i] || (el.position.width / numCols);
+    } else {
+        finalColWidths = new Array(numCols).fill(el.position.width / numCols);
+    }
+    const totalCalculatedWidth = finalColWidths.reduce((sum, w) => sum + w, 0);
+    const targetWidth = el.position.width;
+    
+    // ★ SAFETY SQUEEZE: Сжимаем таблицу чуть сильнее (98% от контейнера), чтобы точно не вылезала
+    if (totalCalculatedWidth > targetWidth * 0.98) {
+        const scaleFactor = (targetWidth * 0.98) / totalCalculatedWidth;
+        finalColWidths = finalColWidths.map(w => w * scaleFactor);
+    }
+
+    // --- 2. Рендер строк ---
+    const pptxRows: any[] = rows.map(row => {
+      return row.cells.map(cell => {
+        const styles = cell.styles;
+        const cellText = this.prepareTextContent(cell.text, cell.textRuns, styles);
+        
+        // Шрифт уже масштабирован в classifier (0.75), используем как есть
+        const baseFontSize = styles.fontSize || 10;
+
+        // ★ ГРАНИЦЫ: Инициализируем как "Нет границ"
+        const noBorder = { type: 'none' };
+        const borderOpts: any = { top: noBorder, right: noBorder, bottom: noBorder, left: noBorder };
+
+        // Если есть CSS границы, применяем их
+        if (styles.borders) {
+          if (styles.borders.top) borderOpts.top = { pt: styles.borders.top.width, color: styles.borders.top.color.replace('#', '') };
+          if (styles.borders.right) borderOpts.right = { pt: styles.borders.right.width, color: styles.borders.right.color.replace('#', '') };
+          if (styles.borders.bottom) borderOpts.bottom = { pt: styles.borders.bottom.width, color: styles.borders.bottom.color.replace('#', '') };
+          if (styles.borders.left) borderOpts.left = { pt: styles.borders.left.width, color: styles.borders.left.color.replace('#', '') };
+        } 
+        
+        // ★ WHITE GAP HACK (Белые полосы между строками)
+        const hasFill = !!styles.fill;
+        const isHeader = cell.isHeader;
+        
+        // Применяем хак только к данным. 
+        // Важно: не трогаем строку "Итого", у которой есть верхняя граница.
+        const hasTopBorder = !!styles.borders?.top;
+
+        if (hasFill && !isHeader && !hasTopBorder) {
+            // Рисуем белую линию сверху и снизу, чтобы отделить строки
+            borderOpts.top = { pt: 6, color: 'FFFFFF' };
+            borderOpts.bottom = { pt: 6, color: 'FFFFFF' };
+        }
+
+        const cellOpts: any = {
+          fontFace: styles.fontFace || "Arial",
+          fontSize: baseFontSize,
+          color: (styles.color || "000000").replace('#', ''),
+          bold: styles.bold || cell.isHeader,
+          italic: styles.italic,
+          align: styles.align || 'left',
+          valign: styles.valign || 'middle',
+          wrap: true,
+          
+          border: borderOpts,
+
+          rowspan: cell.rowSpan,
+          colspan: cell.colSpan,
+          margin: [2, 4, 2, 4] // Компактные отступы
+        };
+
+        if (styles.fill) {
+            if (typeof styles.fill === 'string') {
+                cellOpts.fill = { color: styles.fill.replace('#', '') };
+            } else if (typeof styles.fill === 'object' && (styles.fill as any).type === 'linear') {
+                 const stops = (styles.fill as any).stops;
+                 if (stops && stops.length > 0) {
+                     cellOpts.fill = { color: stops[0].color.replace('#', '') };
+                 }
+            }
+        }
+
+        return { text: cellText, options: cellOpts };
+      });
+    });
+
+    slide.addTable(pptxRows, {
+      x: el.position.x,
+      y: el.position.y,
+      w: targetWidth,
+      colW: finalColWidths,
+      autoPage: false,
+      verbose: false
+    });
+    
+    console.log(`[PPTXGenerator] 📊 Rendered table with CLEAN borders`);
+  }
+
+  private renderSingleSidedBorders(slide: PptxGenJS.Slide, el: PPTXElement) {
+    const pos = el.position;
+    el.styles.singleSidedBorders?.forEach(border => {
+      let x = pos.x, y = pos.y, w = 0, h = 0;
+      
+      // ★ FIX: Increase minimum line width for visibility
+      const lineWidth = Math.max(border.width, 2); // Minimum 2 pt instead of default
+
+      switch (border.side) {
+        case 'top': 
+          w = pos.width; 
+          // Offset slightly inward so line is visible inside the shape
+          y += 0.05;
+          break;
+        case 'bottom': 
+          y += pos.height - lineWidth / 72; // Adjust Y for line thickness
+          w = pos.width; 
+          break;
+        case 'left': 
+          h = pos.height; 
+          // Offset slightly inward
+          x += 0.05;
+          break;
+        case 'right': 
+          x += pos.width - lineWidth / 72; // Adjust X for line thickness
+          h = pos.height; 
+          break;
+      }
+
+      // ★ Debug logging
+      console.log(`[PPTXGenerator] 📏 Drawing ${border.side} border: x=${x.toFixed(3)}", y=${y.toFixed(3)}", w=${w.toFixed(3)}", h=${h.toFixed(3)}", color=${border.color}, width=${lineWidth}pt`);
+
+      slide.addShape(this.pptx.ShapeType.line, {
+        x, y, w, h,
+        line: {
+          color: border.color.replace('#', ''),
+          width: lineWidth,
+          dashType: border.dashType as any
+        }
+      });
+    });
+  }
+
+  // --- Helpers ---
+
+  private mapShapeType(type: string): any {
+    switch (type) {
+      case 'rect': return this.pptx.ShapeType.rect;
+      case 'roundRect': return this.pptx.ShapeType.roundRect;
+      case 'ellipse': return this.pptx.ShapeType.ellipse;
+      case 'triangle': return this.pptx.ShapeType.triangle;
+      case 'line': return this.pptx.ShapeType.line;
+      default: return this.pptx.ShapeType.rect;
+    }
+  }
+
+  private getFill(styles: PPTXStyles): any {
+    if (!styles.fill) return undefined;
+    
+    if (typeof styles.fill === 'string') {
+      // Handle RGB(a) or HEX strings
+      let color = styles.fill.trim();
+      const rgbMatch = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (rgbMatch) {
+        const r = parseInt(rgbMatch[1]);
+        const g = parseInt(rgbMatch[2]);
+        const b = parseInt(rgbMatch[3]);
+        color = ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+      } else {
+        // HEX or short HEX
+        color = color.replace('#', '');
+      }
+      return { color, transparency: styles.fillOpacity ? (1 - styles.fillOpacity) * 100 : 0 };
+    }
+
+    // GradientFill - PptxGenJS has limited gradient support
+    if (typeof styles.fill === 'object' && (styles.fill as any).type) {
+      const grad = styles.fill as any;
+      if (grad.type === 'linear' && grad.stops && grad.stops.length >= 2) {
+        // Use first and last color for a simple 2-color gradient
+        const firstStop = grad.stops[0];
+        const lastStop = grad.stops[grad.stops.length - 1];
+        
+        // Convert RGB to hex if needed
+        const convertColor = (c: string | undefined) => {
+          if (!c) return '667EEA';
+          const match = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          if (match) {
+            const r = parseInt(match[1]);
+            const g = parseInt(match[2]);
+            const b = parseInt(match[3]);
+            return ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+          }
+          return c.replace('#', '');
+        };
+        
+        const fill = {
+          type: 'solid',
+          color: convertColor(firstStop.color),
+          transparency: 0
+        };
+        
+        return fill;
+      }
+    }
+    return undefined;
+  }
+
+  private getLine(styles: PPTXStyles): any {
+    if (!styles.line) return undefined;
+    return {
+      color: styles.line.color.replace('#', ''),
+      width: styles.line.width,
+      dashType: styles.line.dashType as any,
+      transparency: styles.line.transparency
+    };
+  }
+
+  /**
+   * Normalize color from any format (hex, rgb, rgba, named) to hex string
+   */
+  private normalizeColor(color: string): string {
+    if (!color || color === "transparent") return "000000";
+
+    // Handle named colors
+    const namedColors: Record<string, string> = {
+      black: "000000", white: "FFFFFF", red: "FF0000", green: "00FF00", blue: "0000FF",
+      yellow: "FFFF00", cyan: "00FFFF", magenta: "FF00FF", gray: "808080", grey: "808080",
+      orange: "FFA500", purple: "800080", navy: "000080", teal: "008080"
+    };
+    if (namedColors[color.toLowerCase()]) return namedColors[color.toLowerCase()];
+
+    // Handle RGB/RGBA
+    const rgbMatch = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (rgbMatch) {
+      const r = parseInt(rgbMatch[1]);
+      const g = parseInt(rgbMatch[2]);
+      const b = parseInt(rgbMatch[3]);
+      return ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+    }
+
+    // Handle HEX (with or without #)
+    const hexColor = color.startsWith("#") ? color.slice(1) : color;
+    if (/^[a-fA-F0-9]{6}$/.test(hexColor)) {
+      return hexColor.toUpperCase();
+    }
+    if (/^[a-fA-F0-9]{3}$/.test(hexColor)) {
+      return hexColor.split('').map(c => c + c).join('').toUpperCase();
+    }
+
+    return "000000"; // Fallback
+  }
+
+  /**
+   * ★ FIX: Determine if a color is dark or light
+   * Uses luminance formula: (0.299 * R + 0.587 * G + 0.114 * B) / 255
+   * Returns true if luminance < 0.5 (dark color)
+   */
+  private isDarkColor(color: string | undefined): boolean {
+    if (!color) return true; // Default to dark for safety
+    
+    // Handle hex colors without #
+    let hex = color;
+    if (!color.startsWith("#") && !color.startsWith("rgb")) {
+      // Might be plain hex like "FFFFFF" - normalize it first
+      const normalized = this.normalizeColor(color);
+      if (normalized !== "000000") {
+        hex = normalized;
+      }
+    } else {
+      hex = this.normalizeColor(color);
     }
     
-    console.log(`  → Adding ${side} border line from (${x1.toFixed(2)}, ${y1.toFixed(2)}) to (${x2.toFixed(2)}, ${y2.toFixed(2)}) color=#${color} width=${width}pt`);
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
     
-    // Add line shape
-    const lineProps: any = {
-      x: x1,
-      y: y1,
-      w: x2 - x1,
-      h: y2 - y1,
-      line: {
-        color: color,
-        pt: width,
-        dashType: dashType,
-      },
-    };
-    
-    slide.addShape(this.pptx.ShapeType.line, lineProps);
+    // Calculate luminance
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance < 0.5;
   }
 
   async toBuffer(): Promise<Buffer> {
